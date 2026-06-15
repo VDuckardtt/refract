@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Refract — My Prescription</title>
+
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/shadows.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/styles.css">
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/_ds_bundle.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #02050F; overflow: hidden; }
+
+    #stage  { position: fixed; inset: 0; }
+    #canvas { position: absolute; width: 1100px; height: 800px; transform-origin: top left; overflow: hidden; }
+    #root   { width: 1100px; height: 800px; }
+
+    /* ── Stepper override — instrument-panel style ─────────────────── */
+    .rfr-stepper { width: 100% !important; }
+    .rfr-stepper-track {
+      background: var(--bg-elevated) !important;
+      border-color: var(--border-subtle) !important;
+      border-radius: var(--radius-input) !important;
+      height: 40px !important;
+    }
+    .rfr-stepper-btn {
+      color: var(--text-tertiary) !important;
+      border-color: transparent !important;
+      background: transparent !important;
+      width: 36px !important;
+      height: 100% !important;
+    }
+    .rfr-stepper-btn:hover { color: var(--text-primary) !important; }
+    .rfr-stepper-value {
+      font-family: var(--font-mono) !important;
+      font-size: 15px !important;
+      font-weight: 500 !important;
+      color: var(--text-primary) !important;
+      letter-spacing: -0.01em !important;
+    }
+
+    /* ── Top nav active indicator matches home dashboard ──────────── */
+
+    /* ── Add dropdown ──────────────────────────────────────────────── */
+    .add-select {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 40px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-input);
+      color: var(--text-secondary);
+      font-family: var(--font-primary);
+      font-size: 13px;
+      padding: 0 32px 0 14px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.12s ease;
+    }
+    .add-select:hover  { border-color: var(--border-default); }
+    .add-select:focus  { border-color: var(--border-strong); box-shadow: var(--glow-focus); }
+    .add-select option { background: #0F1635; color: var(--text-primary); }
+
+    /* ── Date ghost input ──────────────────────────────────────────── */
+    .date-input {
+      height: 40px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-input);
+      color: var(--text-secondary);
+      font-family: var(--font-primary);
+      font-size: 13px;
+      padding: 0 14px;
+      outline: none;
+      transition: border-color 0.12s ease;
+      width: 100%;
+    }
+    .date-input:hover  { border-color: var(--border-default); }
+    .date-input:focus  { border-color: var(--border-strong); box-shadow: var(--glow-focus); }
+    .date-input::-webkit-calendar-picker-indicator { filter: invert(0.5); cursor: pointer; }
+
+    /* ── Axis animated field ───────────────────────────────────────── */
+    .axis-field-wrap {
+      overflow: hidden;
+      transition: max-height 0.22s ease, opacity 0.22s ease;
+    }
+    .axis-field-wrap.hidden {
+      max-height: 0 !important;
+      opacity: 0 !important;
+    }
+  </style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="canvas"><div id="root"></div></div>
+</div>
+
+<script>
+  (function () {
+    var c = document.getElementById('canvas');
+    function scale() {
+      var s = Math.min(window.innerWidth / 1100, window.innerHeight / 800);
+      c.style.transform = 'scale(' + s + ')';
+      c.style.left = (window.innerWidth  - 1100 * s) / 2 + 'px';
+      c.style.top  = (window.innerHeight - 800  * s) / 2 + 'px';
+    }
+    scale();
+    window.addEventListener('resize', scale);
+  })();
+</script>
+
+<script type="text/babel">
+  const { Button, Stepper, Toggle, StatusDot } = window.RefractionDesignSystem_836db4;
+
+  /* ── Nav ──────────────────────────────────────────────────────────── */
+  const NAV_ALL = ['Home', 'Eye Exam', 'My Prescription', 'Settings', 'Validate'];
+  const ACTIVE_NAV = 'My Prescription';
+  const TOPBAR_H = 56;
+
+  /* ── Lucide icon helper ───────────────────────────────────────────── */
+  function Icon({ name, size = 14, color }) {
+    const ref = React.useRef(null);
+    React.useLayoutEffect(() => {
+      if (!ref.current || !window.lucide) return;
+      ref.current.innerHTML = '';
+      const el = document.createElement('i');
+      el.setAttribute('data-lucide', name);
+      ref.current.appendChild(el);
+      window.lucide.createIcons({ nodes: [el] });
+      const svg = ref.current.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('width', size); svg.setAttribute('height', size);
+        svg.style.display = 'block'; svg.style.strokeWidth = '1.5';
+        if (color) svg.style.color = color;
+      }
+    }, [name, size, color]);
+    return <span ref={ref} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: color || 'inherit', width: size, height: size }} />;
+  }
+
+  /* ── Axis mini-dial ───────────────────────────────────────────────── */
+  function AxisDial({ angle }) {
+    const cx = 30, cy = 30, r = 24;
+    const rad = (angle * Math.PI) / 180;
+    const x1 = cx + r * Math.cos(Math.PI - rad);
+    const y1 = cy - r * Math.sin(Math.PI - rad);
+    const x2 = cx - r * Math.cos(Math.PI - rad);
+    const y2 = cy + r * Math.sin(Math.PI - rad);
+    return (
+      <svg width={60} height={60} style={{ flexShrink: 0 }}>
+        <defs>
+          <linearGradient id="axisGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#7B5CF0" />
+            <stop offset="100%" stopColor="#4B8AF0" />
+          </linearGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={r} fill="#000000" stroke="rgba(75,94,191,0.25)" strokeWidth={1} />
+        <circle cx={cx} cy={cy} r={1.5} fill="rgba(255,255,255,0.2)" />
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="url(#axisGrad)" strokeWidth={2} strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  /* ── Field wrapper ────────────────────────────────────────────────── */
+  function Field({ label, children }) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span style={{ fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', lineHeight: 1.5, color: 'var(--text-tertiary)' }}>
+          {label}
+        </span>
+        {children}
+      </div>
+    );
+  }
+
+  /* ── Tiny toggle for "No astigmatism" ────────────────────────────── */
+  function TinyToggle({ checked, onChange, label }) {
+    return (
+      <button
+        role="switch" aria-checked={checked}
+        onClick={() => onChange(!checked)}
+        style={{
+          display: 'inline-flex', alignItems: 'center', gap: 7,
+          background: 'none', border: 'none', cursor: 'pointer',
+          padding: 0, outline: 'none',
+        }}
+      >
+        <span style={{ fontSize: 12, color: 'var(--text-tertiary)', fontFamily: 'var(--font-primary)', letterSpacing: '0.01em' }}>
+          {label}
+        </span>
+        <span style={{
+          position: 'relative', display: 'inline-flex', flexShrink: 0,
+          width: 28, height: 16, borderRadius: 8,
+          background: checked
+            ? 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)'
+            : 'rgba(37,53,128,0.7)',
+          transition: 'background 0.18s ease',
+        }}>
+          <span style={{
+            position: 'absolute', top: 2,
+            left: checked ? 14 : 2,
+            width: 12, height: 12, borderRadius: '50%',
+            background: '#FFFFFF',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.3)',
+            transition: 'left 0.2s cubic-bezier(0.34,1.56,0.64,1)',
+          }} />
+        </span>
+      </button>
+    );
+  }
+
+  /* ── Add dropdown ─────────────────────────────────────────────────── */
+  function AddSelect({ value, onChange }) {
+    const OPTS = ['None', '+0.75', '+1.00', '+1.25', '+1.50', '+1.75', '+2.00', '+2.25', '+2.50', '+2.75', '+3.00'];
+    return (
+      <div style={{ position: 'relative' }}>
+        <select className="add-select" value={value} onChange={e => onChange(e.target.value)}>
+          {OPTS.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
+        <span style={{
+          position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
+          pointerEvents: 'none', color: 'var(--text-tertiary)', display: 'flex',
+        }}>
+          <Icon name="chevron-down" size={13} color="var(--text-tertiary)" />
+        </span>
+      </div>
+    );
+  }
+
+  /* ── Eye column ───────────────────────────────────────────────────── */
+  function EyeColumn({ eyeId, eyeName, state, dispatch }) {
+    const { sph, cyl, axis, add, noAstig } = state;
+    return (
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 0 }}>
+        {/* Column header */}
+        <div style={{
+          fontSize: 11, fontWeight: 500, letterSpacing: '0.07em',
+          textTransform: 'uppercase', color: 'var(--text-tertiary)',
+          lineHeight: 1.4, marginBottom: 12,
+        }}>
+          {eyeId}&nbsp;&nbsp;{eyeName}
+        </div>
+
+        {/* Fields */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+
+          {/* Sphere */}
+          <Field label="Sphere">
+            <Stepper value={sph} step={0.25} min={-20} max={20}
+              onChange={v => dispatch({ field: 'sph', value: v })} />
+          </Field>
+
+          {/* Cylinder */}
+          <Field label="Cylinder">
+            <Stepper value={cyl} step={0.25} min={-10} max={0}
+              onChange={v => dispatch({ field: 'cyl', value: v })} />
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 5 }}>
+              <TinyToggle
+                label="No astigmatism"
+                checked={noAstig}
+                onChange={v => dispatch({ field: 'noAstig', value: v })}
+              />
+            </div>
+          </Field>
+
+          {/* Axis — animated away when noAstig */}
+          <div
+            className={`axis-field-wrap${noAstig ? ' hidden' : ''}`}
+            style={{ maxHeight: noAstig ? 0 : 120, opacity: noAstig ? 0 : 1 }}
+          >
+            <Field label="Axis">
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <div style={{ flex: 1 }}>
+                  <Stepper value={axis} step={1} min={0} max={180}
+                    onChange={v => dispatch({ field: 'axis', value: v })} />
+                </div>
+                <AxisDial angle={axis} />
+              </div>
+            </Field>
+          </div>
+
+          {/* Add */}
+          <Field label="Add">
+            <AddSelect value={add} onChange={v => dispatch({ field: 'add', value: v })} />
+          </Field>
+
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Top bar (matches Home Dashboard exactly) ───────────────────── */
+  function TopBar() {
+    return (
+      <header style={{
+        height: TOPBAR_H, flexShrink: 0,
+        background: 'var(--bg-base)',
+        borderBottom: '1px solid var(--border-subtle)',
+        display: 'flex', alignItems: 'stretch',
+        padding: '0 32px',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', paddingRight: 40 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>refract</span>
+        </div>
+        <nav style={{ flex: 1, display: 'flex', alignItems: 'stretch' }}>
+          {NAV_ALL.map(label => (
+            <NavItem key={label} label={label} active={label === ACTIVE_NAV} />
+          ))}
+        </nav>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 24 }}>
+          <StatusDot status="active" />
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Active</span>
+        </div>
+      </header>
+    );
+  }
+
+  function NavItem({ label, active }) {
+    const [hov, setHov] = React.useState(false);
+    return (
+      <div
+        onMouseEnter={() => setHov(true)}
+        onMouseLeave={() => setHov(false)}
+        style={{
+          display: 'flex', alignItems: 'center',
+          padding: '0 18px', cursor: 'pointer',
+          position: 'relative',
+          borderBottom: `2px solid ${active ? '#4B8AF0' : 'transparent'}`,
+        }}
+      >
+        <span style={{
+          fontSize: 13,
+          fontWeight: active ? 500 : 400,
+          color: active ? 'var(--text-primary)' : hov ? 'var(--text-secondary)' : 'var(--text-tertiary)',
+          lineHeight: 1,
+          transition: 'color 0.12s ease',
+          whiteSpace: 'nowrap',
+        }}>{label}</span>
+      </div>
+    );
+  }
+
+  /* ── App ──────────────────────────────────────────────────────────── */
+  function App() {
+    const initEye = { sph: -1.75, cyl: -0.5, axis: 95, add: 'None', noAstig: false };
+    const initOS  = { sph: -2.00, cyl: -0.75, axis: 95, add: 'None', noAstig: false };
+
+    function reducer(state, action) {
+      return { ...state, [action.field]: action.value };
+    }
+
+    const [od, dispatchOD] = React.useReducer(reducer, initEye);
+    const [os, dispatchOS] = React.useReducer(reducer, initOS);
+    const [pd,      setPd]      = React.useState(63.0);
+    const [perEyePD, setPerEye] = React.useState(false);
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', width: 1100, height: 800, fontFamily: 'var(--font-primary)' }}>
+        <TopBar />
+        <MainContent
+          od={od} dispatchOD={dispatchOD}
+          os={os} dispatchOS={dispatchOS}
+          pd={pd} setPd={setPd}
+          perEyePD={perEyePD} setPerEye={setPerEye}
+        />
+      </div>
+    );
+  }
+
+  /* ── Main content ─────────────────────────────────────────────────── */
+  function MainContent({ od, dispatchOD, os, dispatchOS, pd, setPd, perEyePD, setPerEye }) {
+    return (
+      <main style={{
+        flex: 1, height: 800,
+        background: 'var(--bg-primary)',
+        display: 'flex', flexDirection: 'column',
+        overflow: 'hidden',
+        padding: '24px 32px 0',
+      }}>
+        {/* Page header */}
+        <div style={{
+          display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+          marginBottom: 40, flexShrink: 0,
+        }}>
+          <span style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.25, color: 'var(--text-primary)' }}>
+            Prescription
+          </span>
+          <span style={{ fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', color: 'var(--text-tertiary)' }}>
+            Saved 14 May 2026
+          </span>
+        </div>
+
+        {/* Scrollable form body */}
+        <div style={{ flex: 1, overflow: 'auto', paddingBottom: 32 }}>
+          {/* Form — 480px centred */}
+          <div style={{ width: 480, margin: '0 auto' }}>
+
+            {/* Two eye columns */}
+            <div style={{ display: 'flex', gap: 40 }}>
+              <EyeColumn eyeId="OD" eyeName="Right" state={od} dispatch={dispatchOD} />
+              <EyeColumn eyeId="OS" eyeName="Left"  state={os} dispatch={dispatchOS} />
+            </div>
+
+            {/* PD + Date row */}
+            <div style={{
+              marginTop: 32,
+              borderTop: '1px solid var(--border-subtle)',
+              paddingTop: 24,
+            }}>
+              <div style={{ display: 'flex', gap: 32 }}>
+                <Field label="PD">
+                  <Stepper value={pd} step={0.5} min={50} max={80}
+                    formatValue={v => `${v.toFixed(1)} mm`}
+                    onChange={v => setPd(v)} />
+                </Field>
+                <Field label="Date">
+                  <input type="date" className="date-input" defaultValue="2026-05-14" />
+                </Field>
+              </div>
+              {/* Per-eye PD toggle */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-tertiary)', letterSpacing: '0.01em' }}>
+                    Enter PD per eye
+                  </span>
+                  <Toggle checked={perEyePD} onChange={setPerEye} />
+                </div>
+              </div>
+            </div>
+
+            {/* Save row */}
+            <div style={{ marginTop: 40 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <div style={{ width: 140 }}>
+                  <Button variant="primary" style={{ width: '100%' }}>Save</Button>
+                </div>
+                <Button variant="ghost">Cancel</Button>
+                <span style={{
+                  marginLeft: 'auto',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 12, color: 'var(--text-tertiary)', letterSpacing: '0.04em',
+                }}>
+                  ⌘S
+                </span>
+              </div>
+
+              {/* Privacy note */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 16 }}>
+                <Icon name="lock" size={12} color="var(--text-tertiary)" />
+                <span style={{ fontSize: 12, color: 'var(--text-tertiary)', letterSpacing: '0.01em' }}>
+                  Stored locally · never uploaded
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

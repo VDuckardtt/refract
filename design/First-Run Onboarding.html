@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Refract — Onboarding</title>
+
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/shadows.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/styles.css">
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/_ds_bundle.js"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+  </style>
+</head>
+<body>
+<div id="root" style="width:100%;height:100%;"></div>
+
+<script type="text/babel">
+  const { Button, Badge } = window.RefractionDesignSystem_836db4;
+
+  /* ── Shared bg ──────────────────────────────────────────────────── */
+  function ScreenBg({ children }) {
+    return (
+      <div style={{ position:'relative', width:'100%', height:'100%', background:'var(--bg-primary)', display:'flex', alignItems:'center', justifyContent:'center', overflow:'hidden' }}>
+        {/* Radial glow */}
+        <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse 70% 60% at 50% 50%, rgba(123,92,240,0.07) 0%, transparent 70%)', pointerEvents:'none' }} />
+        <div style={{ position:'relative', zIndex:1 }}>{children}</div>
+      </div>
+    );
+  }
+
+  /* ── Centred column helper ──────────────────────────────────────── */
+  function Col({ maxW = 480, children, gap = 0 }) {
+    return (
+      <div style={{ width: maxW, display:'flex', flexDirection:'column', alignItems:'center', textAlign:'center', gap }}>
+        {children}
+      </div>
+    );
+  }
+
+  /* ── ARTBOARD 1 — Welcome ───────────────────────────────────────── */
+  function Welcome() {
+    return (
+      <ScreenBg>
+        <Col maxW={480}>
+          {/* Wordmark */}
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:10 }}>
+            <span style={{ fontSize:48, fontWeight:700, color:'var(--text-primary)', letterSpacing:'-0.02em', lineHeight:1, fontFamily:'var(--font-primary)' }}>
+              refract
+            </span>
+            <span style={{ fontSize:11, fontWeight:500, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--text-secondary)', lineHeight:1.4 }}>
+              Clarity, Perfected.
+            </span>
+          </div>
+
+          <div style={{ height:56 }} />
+
+          {/* Headline */}
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:16 }}>
+            <span style={{ fontSize:24, fontWeight:600, letterSpacing:'-0.01em', lineHeight:1.25, color:'var(--text-primary)' }}>
+              See your screen clearly.
+            </span>
+            <span style={{ fontSize:15, fontWeight:400, lineHeight:1.6, color:'var(--text-secondary)' }}>
+              Enter your prescription and Refract corrects your entire desktop.
+            </span>
+          </div>
+
+          <div style={{ height:48 }} />
+
+          {/* CTA stack */}
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:16, width:'100%' }}>
+            <div style={{ width:280 }}>
+              <Button variant="primary" style={{ width:'100%' }}>Take eye exam →</Button>
+            </div>
+            <div style={{ width:280 }}>
+              <Button variant="secondary" style={{ width:'100%' }}>Enter prescription manually</Button>
+            </div>
+            <span style={{ marginTop:4, fontSize:12, fontWeight:400, letterSpacing:'0.01em', color:'var(--text-tertiary)', cursor:'pointer', lineHeight:1.5 }}>
+              Skip for now
+            </span>
+          </div>
+        </Col>
+      </ScreenBg>
+    );
+  }
+
+  /* ── ARTBOARD 2 — Permissions ───────────────────────────────────── */
+  function Permissions() {
+    return (
+      <ScreenBg>
+        <Col maxW={520}>
+          {/* Mini wordmark + heading */}
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:10 }}>
+            <span style={{ fontSize:13, fontWeight:500, color:'var(--text-tertiary)', letterSpacing:'-0.01em', lineHeight:1 }}>refract</span>
+            <span style={{ fontSize:24, fontWeight:600, letterSpacing:'-0.01em', lineHeight:1.25, color:'var(--text-primary)' }}>
+              Two quick permissions
+            </span>
+            <span style={{ fontSize:13, fontWeight:400, lineHeight:1.55, color:'var(--text-secondary)', marginTop:2 }}>
+              All processing stays on your device.
+            </span>
+          </div>
+
+          <div style={{ height:40 }} />
+
+          {/* Permission rows */}
+          <div style={{ width:'100%', textAlign:'left' }}>
+            {/* Row 1 — Granted */}
+            <div style={{ display:'flex', alignItems:'center', minHeight:72, gap:14, padding:'0 18px', background:'rgba(52,211,153,0.04)', borderBottom:'1px solid var(--border-subtle)', borderTop:'1px solid var(--border-subtle)' }}>
+              <div style={{ flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', width:20, height:20 }}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#34D399" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+                </svg>
+              </div>
+              <div style={{ flex:1, display:'flex', flexDirection:'column', gap:3 }}>
+                <span style={{ fontSize:13, fontWeight:500, color:'var(--text-primary)', lineHeight:1.55 }}>Screen recording</span>
+                <span style={{ fontSize:12, fontWeight:400, letterSpacing:'0.01em', color:'var(--text-secondary)', lineHeight:1.5 }}>Needed to apply correction to your display.</span>
+              </div>
+              <div style={{ flexShrink:0 }}>
+                <Badge variant="success">Granted ✓</Badge>
+              </div>
+            </div>
+
+            {/* Row 2 — Camera */}
+            <div style={{ display:'flex', alignItems:'center', minHeight:72, gap:14, padding:'0 18px', background:'var(--bg-elevated)', borderBottom:'1px solid var(--border-subtle)' }}>
+              <div style={{ flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', width:20, height:20 }}>
+                <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+                </svg>
+              </div>
+              <div style={{ flex:1, display:'flex', flexDirection:'column', gap:3 }}>
+                <span style={{ fontSize:13, fontWeight:400, color:'var(--text-primary)', lineHeight:1.55 }}>Camera</span>
+                <span style={{ fontSize:12, fontWeight:400, letterSpacing:'0.01em', color:'var(--text-tertiary)', lineHeight:1.5 }}>For eye tracking and distance detection. Optional.</span>
+              </div>
+              <div style={{ flexShrink:0, display:'flex', flexDirection:'column', alignItems:'flex-end', gap:6 }}>
+                <Button variant="secondary" size="sm">Grant permission →</Button>
+                <span style={{ fontSize:12, color:'var(--color-interactive)', cursor:'pointer', letterSpacing:'0.01em' }}>Skip</span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ height:40 }} />
+
+          <div style={{ width:280 }}>
+            <Button variant="primary" style={{ width:'100%' }}>Continue →</Button>
+          </div>
+        </Col>
+      </ScreenBg>
+    );
+  }
+
+  /* ── ARTBOARD 3 — Ready ─────────────────────────────────────────── */
+  function Ready() {
+    return (
+      <ScreenBg>
+        <Col maxW={480}>
+          {/* Check circle */}
+          <div style={{ position:'relative', display:'flex', alignItems:'center', justifyContent:'center' }}>
+            <div style={{
+              width:88, height:88, borderRadius:'50%',
+              background:'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)',
+              display:'flex', alignItems:'center', justifyContent:'center',
+              boxShadow:'0 0 0 16px rgba(75,138,240,0.08), 0 0 0 32px rgba(75,138,240,0.04), 0 8px 32px rgba(75,138,240,0.35)',
+            }}>
+              <svg width={32} height={32} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+          </div>
+
+          <div style={{ height:32 }} />
+
+          {/* Headline */}
+          <span style={{ fontSize:24, fontWeight:600, letterSpacing:'-0.01em', lineHeight:1.25, color:'var(--text-primary)' }}>
+            You're set up.
+          </span>
+
+          <div style={{ height:12 }} />
+
+          <span style={{ fontSize:15, fontWeight:400, lineHeight:1.6, color:'var(--text-secondary)' }}>
+            Correction is active. Press ⌘ Shift V to toggle it anytime.
+          </span>
+
+          <div style={{ height:40 }} />
+
+          {/* Rx summary */}
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:6 }}>
+            <span style={{ fontFamily:'var(--font-mono)', fontSize:15, fontWeight:400, color:'var(--text-secondary)', letterSpacing:'0.01em', lineHeight:1.6 }}>
+              OD&nbsp;&nbsp;−1.75 DS
+            </span>
+            <span style={{ fontFamily:'var(--font-mono)', fontSize:15, fontWeight:400, color:'var(--text-secondary)', letterSpacing:'0.01em', lineHeight:1.6 }}>
+              OS&nbsp;&nbsp;−2.00 / −0.75 × 95
+            </span>
+          </div>
+
+          <div style={{ height:40 }} />
+
+          {/* Final CTA */}
+          <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:16, width:'100%' }}>
+            <div style={{ width:240 }}>
+              <Button variant="primary" style={{ width:'100%' }}>Open Refract →</Button>
+            </div>
+            <span style={{ fontSize:12, fontWeight:400, letterSpacing:'0.01em', color:'var(--text-tertiary)', lineHeight:1.5 }}>
+              Refract lives in your menu bar.
+            </span>
+          </div>
+        </Col>
+      </ScreenBg>
+    );
+  }
+
+  /* ── Root ────────────────────────────────────────────────────────── */
+  function App() {
+    return (
+      <DesignCanvas>
+        <DCSection id="onboarding" title="First-Run Onboarding" subtitle="Three screens · no chrome · one message each">
+          <DCArtboard id="welcome"     label="1 · Welcome"     width={1100} height={800}><Welcome /></DCArtboard>
+          <DCArtboard id="permissions" label="2 · Permissions" width={1100} height={800}><Permissions /></DCArtboard>
+          <DCArtboard id="ready"       label="3 · Ready"       width={1100} height={800}><Ready /></DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

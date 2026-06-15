@@ -1,0 +1,39 @@
+/* ─── Refraction · Spacing & Radius Tokens ───────────────────────────────── */
+
+:root {
+  /* ── 4px grid spacing scale ── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ── Component padding ── */
+  --padding-btn-default-v: 10px;
+  --padding-btn-default-h: 20px;
+  --padding-btn-sm-v:       6px;
+  --padding-btn-sm-h:      14px;
+  --padding-card:          24px;
+  --padding-page-h:        32px;
+  --padding-page-t:        24px;
+  --padding-sidebar-item-v: 10px;
+  --padding-sidebar-item-h: 16px;
+
+  /* ── Sidebar ── */
+  --sidebar-width: 220px;
+
+  /* ── Border radius ── */
+  --radius-badge:  3px;
+  --radius-chip:   4px;
+  --radius-btn:    8px;
+  --radius-input:  8px;
+  --radius-card:   12px;
+  --radius-card-lg: 16px;
+  --radius-full:   9999px;
+}

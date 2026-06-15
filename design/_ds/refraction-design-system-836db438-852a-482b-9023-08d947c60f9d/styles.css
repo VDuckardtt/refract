@@ -1,0 +1,8 @@
+/* ─── Refraction Design System · Global Styles ───────────────────────────── */
+/* This file is the single entry point. Never add rules here — only @imports. */
+
+@import './tokens/fonts.css';
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';
+@import './tokens/shadows.css';

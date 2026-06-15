@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Refract — Home</title>
+
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/shadows.css">
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/_ds_bundle.js"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #02050F; overflow: hidden; }
+
+    #stage  { position: fixed; inset: 0; }
+    #canvas { position: absolute; width: 1100px; height: 800px; transform-origin: top left; overflow: hidden; }
+    #root   { width: 1100px; height: 800px; }
+    #tweaks-portal { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+    .rfr-seg.seg-fw { display: flex !important; width: 100% !important; }
+    .panel-slider .rfr-slider-label { display: none; }
+    .panel-slider .rfr-slider-value { display: none; }
+
+    /* ── Segmented: precision selector ──────────────────────────────────── */
+    .rfr-seg {
+      background: rgba(9, 13, 36, 0.6) !important;
+      border: 1px solid rgba(75, 94, 191, 0.18) !important;
+      padding: 3px !important;
+    }
+    .rfr-seg-item--active {
+      background: rgba(75, 138, 240, 0.18) !important;
+      border: 1px solid rgba(75, 138, 240, 0.5) !important;
+      color: #FFFFFF !important;
+      font-weight: 500 !important;
+      border-radius: 4px !important;
+    }
+    .rfr-seg-item:not(.rfr-seg-item--active) {
+      background: transparent !important;
+      color: #4E6B8F !important;
+      border: 1px solid transparent !important;
+    }
+    .rfr-seg-item:hover:not(.rfr-seg-item--active) {
+      color: var(--text-secondary) !important;
+      background: rgba(75, 138, 240, 0.06) !important;
+    }
+  </style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="canvas"><div id="root"></div></div>
+  <div id="tweaks-portal"></div>
+</div>
+
+<script>
+  (function () {
+    var c = document.getElementById('canvas');
+    function scale() {
+      var s = Math.min(window.innerWidth / 1100, window.innerHeight / 800);
+      c.style.transform = 'scale(' + s + ')';
+      c.style.left = (window.innerWidth  - 1100 * s) / 2 + 'px';
+      c.style.top  = (window.innerHeight - 800  * s) / 2 + 'px';
+    }
+    scale();
+    window.addEventListener('resize', scale);
+  })();
+</script>
+
+<script type="text/babel">
+  const { Toggle, Slider, Segmented, Button, StatusDot } = window.RefractionDesignSystem_836db4;
+
+  /* ── Tweak defaults ──────────────────────────────────────────────────── */
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "rxSize":       "regular",
+    "accentColor":  "#4B8AF0",
+    "showShortcut": true,
+    "panelStyle":   "glass"
+  }/*EDITMODE-END*/;
+
+  const ACCENT_OPTIONS = ['#4B8AF0', '#7B5CF0', '#34D399'];
+  const RX_SIZE        = { compact: 24, regular: 32, large: 40 };
+  const TweakCtx       = React.createContext(TWEAK_DEFAULTS);
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  const TOPBAR_H   = 64;
+  const PANEL_W    = 280;
+  const PANEL_R    = 28;
+  const PAGE_X     = 40;
+  const CONTENT_PR = PANEL_W + PANEL_R + 48;
+
+  const NAV_ALL = ['Home', 'Eye Exam', 'My Prescription', 'Settings', 'Validate'];
+
+  const QUICK_ACTIONS = [
+    { label: 'Exam',         icon: 'scan-eye'     },
+    { label: 'Prescription', icon: 'file-text'    },
+    { label: 'Validate',     icon: 'shield-check' },
+    { label: 'Settings',     icon: 'settings-2'   },
+  ];
+
+  /* ── Lucide helper ───────────────────────────────────────────────────── */
+  function Icon({ name, size = 16 }) {
+    const ref = React.useRef(null);
+    React.useLayoutEffect(() => {
+      if (!ref.current || !window.lucide) return;
+      ref.current.innerHTML = '';
+      const el = document.createElement('i');
+      el.setAttribute('data-lucide', name);
+      ref.current.appendChild(el);
+      window.lucide.createIcons({ nodes: [el] });
+      const svg = ref.current.querySelector('svg');
+      if (svg) { svg.setAttribute('width', size); svg.setAttribute('height', size); svg.style.display = 'block'; svg.style.strokeWidth = '1.5'; }
+    }, [name, size]);
+    return <span ref={ref} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, width: size, height: size }} />;
+  }
+
+  /* ── App ─────────────────────────────────────────────────────────────── */
+  function App() {
+    const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+    const [on,       setOn]       = React.useState(true);
+    const [strength, setStrength] = React.useState(80);
+    const [eye,      setEye]      = React.useState('Both');
+    const [mode,     setMode]     = React.useState('Correct');
+    const [foveal,   setFoveal]   = React.useState(100);
+
+    return (
+      <TweakCtx.Provider value={t}>
+        <div style={{
+          display: 'flex', flexDirection: 'column',
+          width: 1100, height: 800,
+          fontFamily: 'var(--font-primary)',
+          '--color-interactive': t.accentColor,
+          '--border-brand':      t.accentColor,
+        }}>
+          <TopBar accentColor={t.accentColor} />
+          <Main
+            on={on} setOn={setOn}
+            strength={strength} setStrength={setStrength}
+            eye={eye} setEye={setEye}
+            mode={mode} setMode={setMode}
+            foveal={foveal} setFoveal={setFoveal}
+            panelStyle={t.panelStyle}
+            showShortcut={t.showShortcut}
+          />
+        </div>
+
+        {ReactDOM.createPortal(
+          <TweaksPanel title="Tweaks">
+            <TweakSection label="Prescription" />
+            <TweakRadio  label="Rx size"     value={t.rxSize}      options={['compact','regular','large']}  onChange={v => setTweak('rxSize', v)} />
+            <TweakSection label="Appearance" />
+            <TweakColor  label="Accent"      value={t.accentColor} options={ACCENT_OPTIONS}                 onChange={v => setTweak('accentColor', v)} />
+            <TweakRadio  label="Panel"       value={t.panelStyle}  options={['glass','solid']}              onChange={v => setTweak('panelStyle', v)} />
+            <TweakSection label="Layout" />
+            <TweakToggle label="Shortcut pill" value={t.showShortcut}                                       onChange={v => setTweak('showShortcut', v)} />
+          </TweaksPanel>,
+          document.getElementById('tweaks-portal')
+        )}
+      </TweakCtx.Provider>
+    );
+  }
+
+  /* ── Top bar ─────────────────────────────────────────────────────────── */
+  function TopBar({ accentColor }) {
+    return (
+      <header style={{
+        height: TOPBAR_H, flexShrink: 0,
+        background: 'var(--bg-base)',
+        borderBottom: '1px solid var(--border-subtle)',
+        display: 'flex', alignItems: 'stretch',
+        padding: '0 32px',
+      }}>
+        {/* Wordmark */}
+        <div style={{ display: 'flex', alignItems: 'center', paddingRight: 40 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
+            refract
+          </span>
+        </div>
+
+        {/* Nav */}
+        <nav style={{ flex: 1, display: 'flex', alignItems: 'stretch' }}>
+          {NAV_ALL.map((label, i) => (
+            <NavItem key={label} label={label} active={i === 0} accentColor={accentColor} />
+          ))}
+        </nav>
+
+        {/* Right: status */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 24 }}>
+          <StatusDot status="active" />
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>Active</span>
+        </div>
+      </header>
+    );
+  }
+
+  function NavItem({ label, active, accentColor }) {
+    const [hov, setHov] = React.useState(false);
+    return (
+      <div
+        onMouseEnter={() => setHov(true)}
+        onMouseLeave={() => setHov(false)}
+        style={{
+          display: 'flex', alignItems: 'center',
+          padding: '0 18px',
+          cursor: 'pointer',
+          position: 'relative',
+          borderBottom: `2px solid ${active ? accentColor : 'transparent'}`,
+          marginBottom: active ? 0 : 0,
+        }}
+      >
+        <span style={{
+          fontSize: 13,
+          fontWeight: active ? 500 : 400,
+          color: active ? 'var(--text-primary)' : hov ? 'var(--text-secondary)' : 'var(--text-tertiary)',
+          lineHeight: 1,
+          transition: 'color 0.12s ease',
+          whiteSpace: 'nowrap',
+        }}>
+          {label}
+        </span>
+      </div>
+    );
+  }
+
+  /* ── Main content ────────────────────────────────────────────────────── */
+  function Main({ on, setOn, strength, setStrength, eye, setEye, mode, setMode, foveal, setFoveal, panelStyle, showShortcut }) {
+    return (
+      <main style={{
+        flex: 1,
+        background: 'var(--bg-primary)',
+        position: 'relative',
+        display: 'flex',
+        overflow: 'hidden',
+        padding: '32px 36px 32px 40px',
+        gap: 28,
+      }}>
+        {/* Keyboard shortcut pill */}
+        {showShortcut && (
+          <div style={{
+            position: 'absolute', top: 20, right: 36, zIndex: 10,
+            padding: '5px 11px',
+            background: 'var(--bg-elevated)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-full)',
+          }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-tertiary)', letterSpacing: '0.02em' }}>
+              ⌘ Shift V
+            </span>
+          </div>
+        )}
+
+        {/* Left column: hero + quick actions */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <HeroBlock on={on} setOn={setOn} />
+          <InsightsBand />
+          <QuickActions />
+        </div>
+
+        {/* Right column: panel — full height */}
+        <RightPanel
+          strength={strength} setStrength={setStrength}
+          eye={eye} setEye={setEye}
+          mode={mode} setMode={setMode}
+          foveal={foveal} setFoveal={setFoveal}
+          panelStyle={panelStyle}
+        />
+      </main>
+    );
+  }
+
+  /* ── Hero block ──────────────────────────────────────────────────────── */
+  function HeroBlock({ on, setOn }) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {/* Status — centred above cards */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 16 }}>
+          <StatusDot status="active" />
+          <span style={{ fontSize: 13, fontWeight: 400, lineHeight: 1.55, color: 'var(--text-secondary)' }}>Correction active</span>
+        </div>
+
+        {/* Rx cards */}
+        <div style={{ display: 'flex', gap: 24 }}>
+          <RxCard eye="OD" eyeName="RIGHT EYE" primary="−1.75" suffix="DS"
+            bg="rgba(75,138,240,0.08)" border="rgba(75,138,240,0.35)"
+            accent="#4B8AF0" glow="rgba(75,138,240,0.15)" />
+          <RxCard eye="OS" eyeName="LEFT EYE" primary="−2.00" cyl="−0.75" axis="95"
+            bg="rgba(123,92,240,0.08)" border="rgba(123,92,240,0.3)"
+            accent="#7B5CF0" glow="rgba(123,92,240,0.13)" />
+        </div>
+
+        {/* Toggle bar */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          background: 'var(--bg-elevated)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 12, padding: '12px 20px', marginTop: 12,
+        }}>
+          <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--text-secondary)' }}>Correction</span>
+          <HeroToggle checked={on} onChange={setOn} />
+        </div>
+
+        {/* Stats row */}
+        <StatsRow />
+      </div>
+    );
+  }
+
+  function RxCard({ eye, eyeName, primary, suffix, cyl, axis, bg, border, accent, glow }) {
+    return (
+      <div style={{
+        flex: 1, position: 'relative', overflow: 'hidden',
+        background: bg,
+        border: `1px solid ${border}`,
+        borderTop: '1px solid rgba(255,255,255,0.09)',
+        borderRadius: 16,
+        padding: '40px 32px',
+        display: 'flex', flexDirection: 'column',
+        boxShadow: `0 4px 32px ${glow}, 0 1px 0 rgba(255,255,255,0.03) inset`,
+      }}>
+        {/* Left accent bar */}
+        <div style={{
+          position: 'absolute', left: 0, top: 24, bottom: 24,
+          width: 3, borderRadius: '0 3px 3px 0',
+          background: accent, opacity: 0.85,
+        }} />
+
+        {/* Eye label */}
+        <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-tertiary)', lineHeight: 1.4, marginBottom: 20 }}>
+          {eye}&nbsp;&nbsp;{eyeName}
+        </div>
+
+        {/* Sphere */}
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 48, fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.1 }}>{primary}</span>
+          {suffix && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 24, fontWeight: 400, color: 'var(--text-tertiary)', letterSpacing: '-0.01em' }}>{suffix}</span>}
+        </div>
+
+        {/* Cyl + axis */}
+        {cyl && (
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 10 }}>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 400, color: 'var(--text-tertiary)' }}>/</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 32, fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>{cyl}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 20, fontWeight: 400, color: 'var(--text-tertiary)', margin: '0 2px' }}>×</span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 32, fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>{axis}</span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function HeroToggle({ checked, onChange }) {
+    return (
+      <button role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
+        style={{
+          flexShrink: 0, width: 40, height: 24, borderRadius: 12, border: 'none',
+          background: checked ? 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)' : '#1E2D60',
+          position: 'relative', cursor: 'pointer',
+          transition: 'background 0.18s ease', padding: 0, outline: 'none',
+        }}
+      >
+        <span style={{
+          position: 'absolute', top: 3, left: checked ? 19 : 3,
+          width: 18, height: 18, borderRadius: '50%', background: '#FFFFFF',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.35)',
+          transition: 'left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        }} />
+      </button>
+    );
+  }
+
+  /* ── Stats row ───────────────────────────────────────────────────────── */
+  function StatsRow() {
+    const stats = [
+      { label: 'Eye tracking', value: 'Calibrated ✓' },
+      { label: 'Distance',     value: '58 cm'         },
+      { label: 'Eye',          value: 'Both'           },
+    ];
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', marginTop: 16 }}>
+        {stats.map((s, i) => (
+          <React.Fragment key={s.label}>
+            {i > 0 && <div style={{ width: 1, height: 16, background: 'rgba(75,94,191,0.3)', flexShrink: 0 }} />}
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <span style={{ fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', color: 'var(--text-tertiary)' }}>{s.label}</span>
+              <span style={{ fontSize: 13, fontWeight: 500, lineHeight: 1.55, color: 'var(--text-primary)' }}>{s.value}</span>
+            </div>
+          </React.Fragment>
+        ))}
+      </div>
+    );
+  }
+
+  /* ── Insights band ──────────────────────────────────────────────────── */
+  const DAYS_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const USAGE_DATA = [3.1, 4.8, 2.6, 5.2, 3.8, 1.4, 4.2];
+  const STRENGTH_DATA = [70, 74, 76, 73, 79, 78, 80];
+  const SESSION_DAYS = [1, 1, 1, 0, 1, 1, 1];
+
+  function InsightsBand() {
+    return (
+      <div style={{ flex: 1, display: 'flex', gap: 16, minHeight: 0 }}>
+        <InsightCard label="DAILY USAGE" value="4.2" unit="hrs" sub="today">
+          <MiniBarChart data={USAGE_DATA} color="#4B8AF0" />
+        </InsightCard>
+        <InsightCard label="CORRECTION" value="78" unit="%" sub="avg strength">
+          <MiniSparkline data={STRENGTH_DATA} color="#7B5CF0" gradId="corrGrad" />
+        </InsightCard>
+        <InsightCard label="SESSIONS" value="6" unit="" sub="this week">
+          <SessionDots data={SESSION_DAYS} color="#34D399" />
+        </InsightCard>
+      </div>
+    );
+  }
+
+  function InsightCard({ label, value, unit, sub, children }) {
+    return (
+      <div style={{
+        flex: 1,
+        background: 'var(--bg-elevated)',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: 12,
+        padding: '18px 22px',
+        display: 'flex', flexDirection: 'column',
+        justifyContent: 'space-between',
+        minHeight: 0, overflow: 'hidden',
+      }}>
+        <div style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-tertiary)', lineHeight: 1.4, flexShrink: 0 }}>
+          {label}
+        </div>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', paddingTop: 10, paddingBottom: 10, minHeight: 0 }}>
+          {children}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 5, flexShrink: 0 }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 26, fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1 }}>{value}</span>
+          {unit && <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 400, color: 'var(--text-tertiary)' }}>{unit}</span>}
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)', marginLeft: 4 }}>{sub}</span>
+        </div>
+      </div>
+    );
+  }
+
+  function MiniBarChart({ data, color }) {
+    const max = Math.max(...data);
+    const barW = 7, gap = 5, h = 40;
+    const w = data.length * (barW + gap) - gap;
+    return (
+      <svg width={w} height={h} style={{ overflow: 'visible', display: 'block' }}>
+        {data.map((v, i) => {
+          const barH = Math.max(3, (v / max) * h);
+          const isToday = i === data.length - 1;
+          return (
+            <rect key={i}
+              x={i * (barW + gap)} y={h - barH}
+              width={barW} height={barH} rx={2}
+              fill={isToday ? color : color + '38'}
+            />
+          );
+        })}
+      </svg>
+    );
+  }
+
+  function MiniSparkline({ data, color, gradId }) {
+    const w = 110, h = 40;
+    const min = Math.min(...data), max = Math.max(...data);
+    const range = max - min || 1;
+    const pts = data.map((v, i) => [
+      (i / (data.length - 1)) * w,
+      h - ((v - min) / range) * (h - 4) - 2,
+    ]);
+    const linePath = 'M ' + pts.map(p => p.join(',')).join(' L ');
+    const areaPath = linePath + ` L ${pts[pts.length-1][0]},${h} L 0,${h} Z`;
+    const [lx, ly] = pts[pts.length - 1];
+    return (
+      <svg width={w} height={h} style={{ overflow: 'visible', display: 'block' }}>
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={areaPath} fill={`url(#${gradId})`} />
+        <path d={linePath} fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx={lx} cy={ly} r={3} fill={color} />
+      </svg>
+    );
+  }
+
+  function SessionDots({ data, color }) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {data.map((active, i) => (
+            <div key={i} style={{
+              flex: 1, height: 20, borderRadius: 4,
+              background: active ? color + '55' : 'rgba(255,255,255,0.05)',
+              border: `1px solid ${active ? color + '80' : 'rgba(255,255,255,0.06)'}`,
+            }} />
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {['M','T','W','T','F','S','S'].map((d, i) => (
+            <div key={i} style={{ flex: 1, textAlign: 'center', fontSize: 10, color: 'var(--text-tertiary)', letterSpacing: '0.03em' }}>{d}</div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Quick actions ───────────────────────────────────────────────────── */
+  function QuickActions() {
+    const [hov, setHov] = React.useState(null);
+    return (
+      <div style={{ display: 'flex', gap: 16, width: '100%' }}>
+        {QUICK_ACTIONS.map(a => (
+          <div
+            key={a.label}
+            onMouseEnter={() => setHov(a.label)}
+            onMouseLeave={() => setHov(null)}
+            style={{
+              flex: 1, height: 88,
+              background: 'var(--bg-elevated)',
+              border: `1px solid ${hov === a.label ? 'var(--border-brand)' : 'var(--border-subtle)'}`,
+              borderRadius: 'var(--radius-card)',
+              padding: '0 24px',
+              display: 'flex', alignItems: 'center', gap: 12,
+              cursor: 'pointer',
+              transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              boxShadow: hov === a.label ? 'var(--glow-brand)' : 'none',
+            }}
+          >
+            <span style={{ color: 'var(--text-tertiary)', display: 'flex' }}>
+              <Icon name={a.icon} size={16} />
+            </span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>{a.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  /* ── Right panel ─────────────────────────────────────────────────────── */
+  function RightPanel({ strength, setStrength, eye, setEye, mode, setMode, foveal, setFoveal, panelStyle }) {
+    const solid = panelStyle === 'solid';
+    return (
+      <div style={{
+        width: PANEL_W,
+        flexShrink: 0,
+        background: solid ? 'var(--bg-elevated)' : 'rgba(15,22,53,0.7)',
+        backdropFilter: solid ? 'none' : 'blur(32px)',
+        WebkitBackdropFilter: solid ? 'none' : 'blur(32px)',
+        border: '1px solid rgba(75,138,240,0.2)',
+        borderTop: '1px solid rgba(255,255,255,0.08)',
+        borderRadius: 16, padding: 24,
+        display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+        boxShadow: '0 8px 40px rgba(4,6,20,0.6)',
+        transition: 'background 0.2s ease',
+      }}>
+        {/* Top controls */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <CtrlSlider label="Strength"    display={`${strength}%`}  value={strength} min={0}  max={100} step={1}  onChange={setStrength} />
+          <Segmented  options={['OD','OS','Both']}       value={eye}  onChange={setEye}  className="seg-fw" />
+          <Segmented  options={['Correct','Simulate']}   value={mode} onChange={setMode} className="seg-fw" />
+        </div>
+
+        {/* Bottom controls */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ height: 1, background: 'var(--border-subtle)' }} />
+          <CtrlSlider label="Foveal zone" display={`${foveal} px`}  value={foveal}   min={20} max={200} step={10} onChange={setFoveal} />
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button variant="ghost" size="sm">Recalibrate</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function CtrlSlider({ label, display, value, min, max, step, onChange }) {
+    return (
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{label}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-secondary)' }}>{display}</span>
+        </div>
+        <Slider value={value} min={min} max={max} step={step} onChange={onChange} showValue={false} className="panel-slider" />
+      </div>
+    );
+  }
+
+  /* ── Mount ───────────────────────────────────────────────────────────── */
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

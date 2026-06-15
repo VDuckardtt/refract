@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Refract — Eye Exam</title>
+
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/shadows.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/styles.css">
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/_ds_bundle.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #02050F; overflow: hidden; }
+
+    #stage  { position: fixed; inset: 0; }
+    #canvas { position: absolute; width: 1100px; height: 800px; transform-origin: top left; overflow: hidden; }
+    #root   { width: 1100px; height: 800px; }
+  </style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="canvas"><div id="root"></div></div>
+</div>
+
+<script>
+  (function () {
+    var c = document.getElementById('canvas');
+    function scale() {
+      var s = Math.min(window.innerWidth / 1100, window.innerHeight / 800);
+      c.style.transform = 'scale(' + s + ')';
+      c.style.left = (window.innerWidth  - 1100 * s) / 2 + 'px';
+      c.style.top  = (window.innerHeight - 800  * s) / 2 + 'px';
+    }
+    scale();
+    window.addEventListener('resize', scale);
+  })();
+</script>
+
+<script type="text/babel">
+  const { Button } = window.RefractionDesignSystem_836db4;
+
+  /* ── Step dots (same as calibration) ───────────────────────────────── */
+  function StepDots({ total, active }) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {Array.from({ length: total }, (_, i) => {
+          const isActive = i === active;
+          return (
+            <div key={i} style={{
+              width: isActive ? 6 : 4, height: isActive ? 6 : 4,
+              borderRadius: '50%', flexShrink: 0,
+              background: isActive
+                ? 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)'
+                : '#253580',
+            }} />
+          );
+        })}
+      </div>
+    );
+  }
+
+  /* ── Snellen chart data ─────────────────────────────────────────────── */
+  const ROWS = [
+    { acuity: '20/200', letters: 'C',             size: 78 },
+    { acuity: '20/100', letters: 'N  Z',          size: 54 },
+    { acuity: '20/70',  letters: 'R  D  K',       size: 39 }, // active — index 2
+    { acuity: '20/50',  letters: 'C  H  V  O',    size: 28 },
+    { acuity: '20/40',  letters: 'N  K  Z  S  D', size: 21 },
+    { acuity: '20/30',  letters: 'H  O  V  C  N  R', size: 15 },
+    { acuity: '20/20',  letters: 'Z  D  K  O  H  N  S', size: 11 },
+  ];
+  const ACTIVE_ROW = 2;
+
+  const LETTERS_ROW1 = ['C','D','H','K','N'];
+  const LETTERS_ROW2 = ['O','R','S','V','Z'];
+
+  /* ── App ────────────────────────────────────────────────────────────── */
+  function App() {
+    const [selected, setSelected] = React.useState(null);
+    const [timeLeft,  setTimeLeft]  = React.useState(7);
+
+    React.useEffect(() => {
+      const id = setInterval(() => setTimeLeft(t => t <= 1 ? 7 : t - 1), 1000);
+      return () => clearInterval(id);
+    }, []);
+
+    return (
+      <div style={{
+        display: 'flex', flexDirection: 'column',
+        width: 1100, height: 800,
+        fontFamily: 'var(--font-primary)',
+        background: 'var(--bg-primary)',
+      }}>
+        <TopBar />
+        <CoverEyeBanner />
+        <ContentArea selected={selected} setSelected={setSelected} timeLeft={timeLeft} />
+        <BottomBar />
+      </div>
+    );
+  }
+
+  /* ── Top bar ────────────────────────────────────────────────────────── */
+  function TopBar() {
+    return (
+      <header style={{
+        height: 48, flexShrink: 0,
+        background: 'var(--bg-base)',
+        borderBottom: '1px solid var(--border-subtle)',
+        display: 'flex', alignItems: 'stretch',
+        padding: '0 32px',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', paddingRight: 40 }}>
+          <span style={{ fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', color: 'var(--text-tertiary)' }}>refract</span>
+        </div>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <StepDots total={5} active={1} />
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)', cursor: 'pointer' }}>Exit</span>
+        </div>
+      </header>
+    );
+  }
+
+  /* ── Cover eye banner ───────────────────────────────────────────────── */
+  function CoverEyeBanner() {
+    return (
+      <div style={{
+        height: 48, flexShrink: 0,
+        background: 'var(--bg-overlay)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <span style={{
+          fontSize: 13, fontWeight: 500, lineHeight: 1.55,
+          color: 'var(--text-primary)',
+          letterSpacing: 0,
+        }}>
+          Cover your LEFT eye · Testing RIGHT eye
+        </span>
+      </div>
+    );
+  }
+
+  /* ── Content area ───────────────────────────────────────────────────── */
+  function ContentArea({ selected, setSelected, timeLeft }) {
+    return (
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        <ChartPanel />
+        <div style={{ width: 1, background: 'var(--border-subtle)', flexShrink: 0 }} />
+        <ControlPanel selected={selected} setSelected={setSelected} timeLeft={timeLeft} />
+      </div>
+    );
+  }
+
+  /* ── Chart panel (left, ~55%) ───────────────────────────────────────── */
+  function ChartPanel() {
+    return (
+      <div style={{
+        width: '55%', flexShrink: 0,
+        background: '#000000',
+        display: 'flex', flexDirection: 'column',
+        position: 'relative',
+      }}>
+        {ROWS.map((row, i) => (
+          <ChartRow key={row.acuity} row={row} isActive={i === ACTIVE_ROW} />
+        ))}
+      </div>
+    );
+  }
+
+  function ChartRow({ row, isActive }) {
+    return (
+      <div style={{
+        flex: 1,
+        position: 'relative',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        minHeight: 0, overflow: 'hidden',
+      }}>
+        {/* Active row left-edge accent line */}
+        {isActive && (
+          <div style={{
+            position: 'absolute', left: 0, top: 0, bottom: 0,
+            width: 2,
+            background: 'linear-gradient(to bottom, #7B5CF0, #4B8AF0)',
+          }} />
+        )}
+
+        {/* Acuity label — left-aligned in black area */}
+        <div style={{
+          position: 'absolute', left: 18,
+          fontSize: 11, fontWeight: 400, letterSpacing: '0.04em',
+          color: 'rgba(78,107,143,0.7)',
+          userSelect: 'none',
+        }}>
+          {row.acuity}
+        </div>
+
+        {/* Letters */}
+        <span style={{
+          fontFamily: 'var(--font-primary)',
+          fontSize: row.size,
+          fontWeight: 700,
+          letterSpacing: '0.12em',
+          lineHeight: 1,
+          color: isActive ? '#FFFFFF' : 'rgba(255,255,255,0.4)',
+          userSelect: 'none',
+          whiteSpace: 'nowrap',
+          textAlign: 'center',
+          transition: 'color 0.2s ease',
+        }}>
+          {row.letters}
+        </span>
+      </div>
+    );
+  }
+
+  /* ── Control panel (right, ~45%) ────────────────────────────────────── */
+  function ControlPanel({ selected, setSelected, timeLeft }) {
+    const timerPct = (timeLeft / 7) * 100;
+    return (
+      <div style={{
+        flex: 1,
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+        padding: '0 48px',
+        gap: 0,
+      }}>
+        {/* Countdown timer */}
+        <div style={{ textAlign: 'center', marginBottom: 10, width: '100%' }}>
+          <span style={{
+            fontFamily: 'var(--font-primary)',
+            fontSize: 52, fontWeight: 700,
+            color: 'var(--text-primary)',
+            letterSpacing: '-0.02em', lineHeight: 1,
+          }}>
+            {timeLeft}
+          </span>
+        </div>
+
+        {/* Progress bar */}
+        <div style={{ width: '100%', marginBottom: 8 }}>
+          <div style={{
+            height: 4, borderRadius: 9999,
+            background: '#162045', overflow: 'hidden',
+          }}>
+            <div style={{
+              height: '100%', borderRadius: 9999,
+              background: 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)',
+              width: `${timerPct}%`,
+              transition: 'width 0.9s linear',
+            }} />
+          </div>
+        </div>
+
+        <div style={{ fontSize: 12, color: 'var(--text-tertiary)', letterSpacing: '0.01em', marginBottom: 40 }}>
+          seconds
+        </div>
+
+        {/* Instruction */}
+        <div style={{ fontSize: 13, color: 'var(--text-tertiary)', marginBottom: 14, textAlign: 'center' }}>
+          Tap what you see
+        </div>
+
+        {/* Letter buttons */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 24 }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {LETTERS_ROW1.map(l => (
+              <LetterBtn key={l} letter={l} selected={selected === l} onSelect={setSelected} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {LETTERS_ROW2.map(l => (
+              <LetterBtn key={l} letter={l} selected={selected === l} onSelect={setSelected} />
+            ))}
+          </div>
+        </div>
+
+        {/* Action buttons */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
+          <ActionBtn variant="secondary">Show a bigger line</ActionBtn>
+          <ActionBtn variant="ghost">All read · next line →</ActionBtn>
+        </div>
+      </div>
+    );
+  }
+
+  function LetterBtn({ letter, selected, onSelect }) {
+    const [hov, setHov] = React.useState(false);
+    return (
+      <button
+        onClick={() => onSelect(selected ? null : letter)}
+        onMouseEnter={() => setHov(true)}
+        onMouseLeave={() => setHov(false)}
+        style={{
+          width: 64, height: 56,
+          background: selected
+            ? 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)'
+            : hov ? 'var(--bg-overlay)' : 'var(--bg-elevated)',
+          border: `1px solid ${selected ? 'transparent' : hov ? 'var(--border-default)' : 'var(--border-subtle)'}`,
+          borderRadius: 8,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: selected ? 'var(--glow-brand)' : 'none',
+          transition: 'all 0.12s ease',
+          outline: 'none',
+          padding: 0,
+        }}
+      >
+        <span style={{
+          fontSize: 16, fontWeight: 600,
+          color: selected ? '#FFFFFF' : 'var(--text-primary)',
+          fontFamily: 'var(--font-primary)',
+          lineHeight: 1,
+        }}>
+          {letter}
+        </span>
+      </button>
+    );
+  }
+
+  /* Inline secondary / ghost action buttons at full width */
+  function ActionBtn({ variant, children }) {
+    const [hov, setHov] = React.useState(false);
+    const isGhost = variant === 'ghost';
+    return (
+      <button
+        onMouseEnter={() => setHov(true)}
+        onMouseLeave={() => setHov(false)}
+        style={{
+          width: '100%', height: 36,
+          background: isGhost ? 'transparent' : hov ? 'var(--bg-overlay)' : 'var(--bg-elevated)',
+          border: isGhost ? 'none' : `1px solid ${hov ? 'var(--border-strong)' : 'var(--border-subtle)'}`,
+          borderRadius: 8,
+          cursor: 'pointer',
+          fontSize: 13, fontWeight: isGhost ? 400 : 500,
+          fontFamily: 'var(--font-primary)',
+          color: isGhost ? 'var(--color-interactive)' : 'var(--text-secondary)',
+          transition: 'all 0.12s ease',
+          outline: 'none',
+          letterSpacing: 0,
+        }}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  /* ── Bottom bar ─────────────────────────────────────────────────────── */
+  function BottomBar() {
+    return (
+      <footer style={{
+        height: 48, flexShrink: 0,
+        background: 'var(--bg-base)',
+        borderTop: '1px solid var(--border-subtle)',
+        display: 'flex', alignItems: 'center',
+        padding: '0 32px',
+        position: 'relative',
+      }}>
+        <Button variant="ghost" size="sm">← Back</Button>
+        <span style={{
+          position: 'absolute', left: '50%', transform: 'translateX(-50%)',
+          fontSize: 12, fontWeight: 400, letterSpacing: '0.01em',
+          color: 'var(--text-tertiary)',
+        }}>
+          Right eye · Line 3 of 7
+        </span>
+      </footer>
+    );
+  }
+
+  /* ── Mount ──────────────────────────────────────────────────────────── */
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

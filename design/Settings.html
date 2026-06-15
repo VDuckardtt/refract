@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Refract — Settings</title>
+
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/shadows.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/styles.css">
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/_ds_bundle.js"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+
+    /* ── Inline slider ──────────────────────────────────────────────── */
+    .set-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 200px; height: 3px; border-radius: 9999px;
+      outline: none; border: none; padding: 0; cursor: pointer; flex-shrink: 0;
+    }
+    .set-slider::-webkit-slider-runnable-track { height: 3px; border-radius: 9999px; }
+    .set-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px;
+      border-radius: 50%; background: #fff; margin-top: -5.5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* ── Precision segmented ────────────────────────────────────────── */
+    .ps-group { display: flex; gap: 4px; }
+    .ps-btn {
+      height: 28px; padding: 0 14px; border-radius: 4px; cursor: pointer;
+      font-family: var(--font-primary); font-size: 12px; font-weight: 400;
+      border: 1px solid rgba(75,94,191,0.2); background: transparent;
+      color: #4E6B8F; outline: none; transition: all 0.12s ease; white-space: nowrap;
+    }
+    .ps-btn.active {
+      background: rgba(75,138,240,0.14);
+      border-color: rgba(75,138,240,0.5);
+      color: #fff; font-weight: 500;
+    }
+
+    /* ── System dropdown ────────────────────────────────────────────── */
+    .sys-select {
+      -webkit-appearance: none; appearance: none;
+      height: 32px; padding: 0 30px 0 12px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-input); color: var(--text-secondary);
+      font-family: var(--font-primary); font-size: 13px;
+      outline: none; cursor: pointer; flex-shrink: 0; min-width: 200px;
+      transition: border-color 0.12s;
+    }
+    .sys-select:hover { border-color: var(--border-default); }
+    .sys-select option { background: #0F1635; }
+  </style>
+</head>
+<body>
+<div id="root" style="width:100%;height:100%;"></div>
+
+<script type="text/babel">
+  const { Button, Toggle, StatusDot } = window.RefractionDesignSystem_836db4;
+
+  const NAV_ALL   = ['Home', 'Eye Exam', 'My Prescription', 'Settings', 'Validate'];
+  const TABS      = ['Correction', 'Eye Tracking', 'Display', 'System', 'Privacy'];
+  const TOPBAR_H  = 56;
+
+  /* ── Lucide helper ──────────────────────────────────────────────── */
+  function Icon({ name, size = 14, color }) {
+    const ref = React.useRef(null);
+    React.useLayoutEffect(() => {
+      if (!ref.current || !window.lucide) return;
+      ref.current.innerHTML = '';
+      const el = document.createElement('i');
+      el.setAttribute('data-lucide', name);
+      ref.current.appendChild(el);
+      window.lucide.createIcons({ nodes: [el] });
+      const svg = ref.current.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('width', size); svg.setAttribute('height', size);
+        svg.style.display = 'block'; svg.style.strokeWidth = '1.5';
+        if (color) svg.style.color = color;
+      }
+    }, [name, size, color]);
+    return <span ref={ref} style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, width:size, height:size, color: color||'inherit' }} />;
+  }
+
+  /* ── Top bar ────────────────────────────────────────────────────── */
+  function TopBar({ activeNav }) {
+    return (
+      <header style={{ height: TOPBAR_H, flexShrink:0, background:'var(--bg-base)', borderBottom:'1px solid var(--border-subtle)', display:'flex', alignItems:'stretch', padding:'0 32px' }}>
+        <div style={{ display:'flex', alignItems:'center', paddingRight:40 }}>
+          <span style={{ fontSize:13, fontWeight:600, color:'var(--text-primary)', letterSpacing:'-0.01em' }}>refract</span>
+        </div>
+        <nav style={{ flex:1, display:'flex', alignItems:'stretch' }}>
+          {NAV_ALL.map(label => <NavItem key={label} label={label} active={label === activeNav} />)}
+        </nav>
+        <div style={{ display:'flex', alignItems:'center', gap:8, paddingLeft:24 }}>
+          <StatusDot status="active" />
+          <span style={{ fontSize:12, color:'var(--text-tertiary)' }}>Active</span>
+        </div>
+      </header>
+    );
+  }
+
+  function NavItem({ label, active }) {
+    const [hov, setHov] = React.useState(false);
+    return (
+      <div onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)} style={{ display:'flex', alignItems:'center', padding:'0 18px', cursor:'pointer', position:'relative', borderBottom:`2px solid ${active ? '#4B8AF0' : 'transparent'}` }}>
+        <span style={{ fontSize:13, fontWeight: active?500:400, color: active?'var(--text-primary)': hov?'var(--text-secondary)':'var(--text-tertiary)', lineHeight:1, transition:'color 0.12s ease', whiteSpace:'nowrap' }}>{label}</span>
+      </div>
+    );
+  }
+
+  /* ── Inline slider ──────────────────────────────────────────────── */
+  function SetSlider({ value, pct }) {
+    const bg = `linear-gradient(to right,#4B8AF0 0%,#4B8AF0 ${pct}%,#162045 ${pct}%,#162045 100%)`;
+    return (
+      <div style={{ display:'flex', alignItems:'center', gap:12, flexShrink:0 }}>
+        <input type="range" className="set-slider" readOnly defaultValue={pct} style={{ background: bg }} />
+        <span style={{ fontFamily:'var(--font-mono)', fontSize:12, color:'var(--text-secondary)', minWidth:42, textAlign:'right' }}>{value}</span>
+      </div>
+    );
+  }
+
+  /* ── Precision segmented ────────────────────────────────────────── */
+  function PrecSeg({ options, active }) {
+    return (
+      <div className="ps-group">
+        {options.map(o => <button key={o} className={`ps-btn${o===active?' active':''}`}>{o}</button>)}
+      </div>
+    );
+  }
+
+  /* ── Section label ──────────────────────────────────────────────── */
+  function SectionLabel({ children, action }) {
+    return (
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:16 }}>
+        <span style={{ fontSize:11, fontWeight:500, letterSpacing:'0.07em', textTransform:'uppercase', color:'var(--text-tertiary)', lineHeight:1.4 }}>
+          {children}
+        </span>
+        {action}
+      </div>
+    );
+  }
+
+  /* ── Setting row ────────────────────────────────────────────────── */
+  function SettingRow({ label, desc, control, last }) {
+    return (
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', minHeight:56, borderBottom: last?'none':'1px solid var(--border-subtle)', gap:24 }}>
+        <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+          <span style={{ fontSize:13, fontWeight:400, lineHeight:1.55, color:'var(--text-primary)' }}>{label}</span>
+          {desc && <span style={{ fontSize:12, fontWeight:400, letterSpacing:'0.01em', lineHeight:1.5, color:'var(--text-tertiary)' }}>{desc}</span>}
+        </div>
+        <div style={{ flexShrink:0 }}>{control}</div>
+      </div>
+    );
+  }
+
+  /* ── Tab bar ────────────────────────────────────────────────────── */
+  function TabBar({ active, onSelect }) {
+    return (
+      <div style={{ display:'flex', borderBottom:'1px solid var(--border-subtle)', marginBottom:32, flexShrink:0 }}>
+        {TABS.map(t => {
+          const isActive = t === active;
+          const [hov, setHov] = React.useState(false);
+          return (
+            <div key={t} onClick={() => onSelect(t)}
+              onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+              style={{ height:40, padding:'0 20px', display:'flex', alignItems:'center', cursor:'pointer', position:'relative', borderBottom:`2px solid ${isActive ? 'transparent' : 'transparent'}`, marginBottom:-1 }}>
+              {isActive && <div style={{ position:'absolute', bottom:-1, left:0, right:0, height:2, background:'linear-gradient(135deg,#7B5CF0,#4B8AF0)', borderRadius:'2px 2px 0 0' }} />}
+              <span style={{ fontSize:13, fontWeight: isActive?500:400, color: isActive?'var(--text-primary)': hov?'var(--text-secondary)':'var(--text-tertiary)', transition:'color 0.12s', whiteSpace:'nowrap', lineHeight:1 }}>{t}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  /* ── CORRECTION TAB ─────────────────────────────────────────────── */
+  function CorrectionTab() {
+    return (
+      <div>
+        {/* Group 1 — Defaults */}
+        <SectionLabel>Defaults</SectionLabel>
+        <SettingRow label="Default strength" desc="Applied on launch."
+          control={<SetSlider value="80%" pct={80} />} />
+        <SettingRow label="Foveal zone" desc="Clear-centre radius."
+          control={<SetSlider value="100 px" pct={50} />} />
+        <SettingRow label="Correction method" desc="Faster, less ringing."
+          control={<PrecSeg options={['Unsharp','Wiener']} active="Unsharp" />} />
+        <SettingRow label="Start with" desc="Correction on at open." last
+          control={<PrecSeg options={['ON','OFF']} active="ON" />} />
+
+        {/* Group 2 — Advanced (collapsed) */}
+        <div style={{ marginTop:32 }}>
+          <SectionLabel
+            action={
+              <button style={{ fontSize:12, color:'var(--color-interactive)', background:'none', border:'none', cursor:'pointer', display:'flex', alignItems:'center', gap:5, fontFamily:'var(--font-primary)' }}>
+                <Icon name="chevron-right" size={13} color="var(--color-interactive)" />
+                Show
+              </button>
+            }
+          >
+            Advanced
+          </SectionLabel>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', height:52, borderRadius:8, border:'1px solid var(--border-subtle)', padding:'0 16px', background:'var(--bg-elevated)', cursor:'pointer' }}>
+            <span style={{ fontSize:13, color:'var(--text-tertiary)' }}>Advanced correction parameters</span>
+            <Icon name="chevron-right" size={14} color="var(--text-tertiary)" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── SYSTEM TAB ─────────────────────────────────────────────────── */
+  function SystemTab() {
+    return (
+      <div>
+        {/* System group */}
+        <SectionLabel>System</SectionLabel>
+        <SettingRow label="Launch at startup" desc="Opens on login."
+          control={<Toggle checked={true} onChange={()=>{}} />} />
+        <SettingRow label="Apply correction to" desc="Active display only."
+          control={
+            <div style={{ position:'relative' }}>
+              <select className="sys-select">
+                <option>Display under cursor</option>
+                <option>All displays</option>
+                <option>Primary display</option>
+              </select>
+              <span style={{ position:'absolute', right:10, top:'50%', transform:'translateY(-50%)', pointerEvents:'none', display:'flex' }}>
+                <Icon name="chevron-down" size={13} color="var(--text-tertiary)" />
+              </span>
+            </div>
+          }
+        />
+        <SettingRow label="Global shortcut" desc="Toggle correction." last
+          control={
+            <div style={{ display:'flex', gap:6 }}>
+              {['⌘⇧V','⌘⇧B'].map(k => (
+                <span key={k} style={{ fontFamily:'var(--font-mono)', fontSize:12, color:'var(--text-secondary)', background:'var(--bg-elevated)', border:'1px solid var(--border-subtle)', borderRadius:6, padding:'4px 10px', letterSpacing:'0.03em' }}>{k}</span>
+              ))}
+            </div>
+          }
+        />
+
+        {/* Data group */}
+        <div style={{ marginTop:32 }}>
+          <div style={{ height:1, background:'var(--border-subtle)', marginBottom:24 }} />
+          <SectionLabel>Data</SectionLabel>
+          <SettingRow label="Storage location" desc="Local app support folder." last
+            control={
+              <span style={{ fontFamily:'var(--font-mono)', fontSize:11, color:'var(--text-tertiary)', letterSpacing:'0.01em' }}>
+                ~/Library/Application Support/Refract
+              </span>
+            }
+          />
+          <div style={{ marginTop:20, display:'flex', flexDirection:'column', gap:6 }}>
+            <div style={{ display:'flex', gap:12 }}>
+              <Button variant="secondary" size="sm">Open folder</Button>
+              <Button variant="danger" size="sm">Delete all data</Button>
+            </div>
+            <span style={{ fontSize:12, color:'var(--color-danger)', letterSpacing:'0.01em' }}>
+              This removes your prescription and settings.
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── Page shell (shared layout) ─────────────────────────────────── */
+  function SettingsPage({ activeNav = 'Settings', activeTab, children }) {
+    return (
+      <div style={{ display:'flex', flexDirection:'column', width:1100, height:800, fontFamily:'var(--font-primary)', background:'var(--bg-primary)' }}>
+        <TopBar activeNav={activeNav} />
+        <main style={{ flex:1, padding:'24px 40px 0', display:'flex', flexDirection:'column', overflow:'hidden' }}>
+          {/* Page header */}
+          <div style={{ marginBottom:32, flexShrink:0 }}>
+            <span style={{ fontSize:24, fontWeight:600, letterSpacing:'-0.01em', lineHeight:1.25, color:'var(--text-primary)' }}>Settings</span>
+          </div>
+          {/* Tab bar */}
+          <TabBar active={activeTab} onSelect={()=>{}} />
+          {/* Tab content */}
+          <div style={{ flex:1, overflow:'auto', paddingBottom:32 }}>
+            {children}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  /* ── Root ────────────────────────────────────────────────────────── */
+  function App() {
+    return (
+      <DesignCanvas>
+        <DCSection id="settings" title="Settings" subtitle="Two tab states">
+
+          <DCArtboard id="correction" label="Correction tab" width={1100} height={800}>
+            <SettingsPage activeTab="Correction">
+              <CorrectionTab />
+            </SettingsPage>
+          </DCArtboard>
+
+          <DCArtboard id="system" label="System tab" width={1100} height={800}>
+            <SettingsPage activeTab="System">
+              <SystemTab />
+            </SettingsPage>
+          </DCArtboard>
+
+        </DCSection>
+      </DesignCanvas>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

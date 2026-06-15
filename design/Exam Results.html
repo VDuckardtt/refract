@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Refract — Results</title>
+
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/tokens/shadows.css">
+  <link rel="stylesheet" href="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/styles.css">
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="_ds/refraction-design-system-836db438-852a-482b-9023-08d947c60f9d/_ds_bundle.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #02050F; overflow: hidden; }
+    #stage  { position: fixed; inset: 0; }
+    #canvas { position: absolute; width: 1100px; height: 800px; transform-origin: top left; overflow: hidden; }
+    #root   { width: 1100px; height: 800px; }
+  </style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="canvas"><div id="root"></div></div>
+</div>
+
+<script>
+  (function () {
+    var c = document.getElementById('canvas');
+    function scale() {
+      var s = Math.min(window.innerWidth / 1100, window.innerHeight / 800);
+      c.style.transform = 'scale(' + s + ')';
+      c.style.left = (window.innerWidth  - 1100 * s) / 2 + 'px';
+      c.style.top  = (window.innerHeight - 800  * s) / 2 + 'px';
+    }
+    scale();
+    window.addEventListener('resize', scale);
+  })();
+</script>
+
+<script type="text/babel">
+  const { Button, Badge } = window.RefractionDesignSystem_836db4;
+
+  const SAMPLE_TEXT = 'Edges appear less defined without optical correction. Reading distance text requires additional focus effort. Fine detail and contrast are visibly reduced.';
+
+  /* ── App ────────────────────────────────────────────────────────────── */
+  function App() {
+    return (
+      <div style={{
+        display: 'flex', flexDirection: 'column',
+        width: 1100, height: 800,
+        fontFamily: 'var(--font-primary)',
+        background: 'var(--bg-primary)',
+      }}>
+        <TopBar />
+        <Disclaimer />
+        <Main />
+        <BottomBar />
+      </div>
+    );
+  }
+
+  /* ── Top bar ────────────────────────────────────────────────────────── */
+  function TopBar() {
+    return (
+      <header style={{
+        height: 48, flexShrink: 0,
+        background: 'var(--bg-base)',
+        borderBottom: '1px solid var(--border-subtle)',
+        display: 'flex', alignItems: 'stretch',
+        padding: '0 32px', position: 'relative',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <span style={{ fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', color: 'var(--text-tertiary)' }}>refract</span>
+        </div>
+
+        {/* All 5 dots — all filled brand-gradient */}
+        <div style={{
+          position: 'absolute', left: '50%', top: '50%',
+          transform: 'translate(-50%, -50%)',
+          display: 'flex', alignItems: 'center', gap: 8,
+        }}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} style={{
+              width: 6, height: 6, borderRadius: '50%',
+              background: 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)',
+            }} />
+          ))}
+        </div>
+
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
+          <span style={{ fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', color: 'var(--text-tertiary)' }}>
+            Results
+          </span>
+        </div>
+      </header>
+    );
+  }
+
+  /* ── Amber disclaimer ───────────────────────────────────────────────── */
+  function Disclaimer() {
+    return (
+      <div style={{
+        height: 40, flexShrink: 0,
+        background: 'var(--color-warning-bg)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <span style={{
+          fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', lineHeight: 1.5,
+          color: 'var(--text-secondary)',
+        }}>
+          Estimate only · ±0.50 D · Not a substitute for a professional exam
+        </span>
+      </div>
+    );
+  }
+
+  /* ── Main ───────────────────────────────────────────────────────────── */
+  function Main() {
+    return (
+      <main style={{
+        flex: 1,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        overflow: 'hidden',
+        padding: '0 32px',
+      }}>
+        <div style={{ width: 640, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+
+          {/* Heading */}
+          <h1 style={{
+            fontSize: 24, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.25,
+            color: 'var(--text-primary)', textAlign: 'center',
+            marginBottom: 48,
+          }}>
+            Your prescription
+          </h1>
+
+          {/* Prescription hero block */}
+          <div style={{ position: 'relative', marginBottom: 16 }}>
+            {/* Atmospheric glow */}
+            <div style={{
+              position: 'absolute', top: '50%', left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 520, height: 200, pointerEvents: 'none',
+              background: 'radial-gradient(ellipse at 50% 50%, rgba(123,92,240,0.05) 0%, rgba(75,138,240,0.03) 45%, transparent 70%)',
+            }} />
+
+            {/* OD / OS rows */}
+            <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+              {/* OD */}
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 40 }}>
+                <span style={{
+                  fontSize: 11, fontWeight: 500, letterSpacing: '0.07em',
+                  textTransform: 'uppercase', color: 'var(--text-tertiary)',
+                  lineHeight: 1.4, minWidth: 24, textAlign: 'right',
+                }}>OD</span>
+                <span style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 36, fontWeight: 500,
+                  color: 'var(--text-primary)', letterSpacing: '-0.01em', lineHeight: 1.2,
+                }}>
+                  −1.75{' '}
+                  <span style={{ fontSize: 24, fontWeight: 400, color: 'var(--text-tertiary)' }}>DS</span>
+                </span>
+              </div>
+
+              {/* OS */}
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 40 }}>
+                <span style={{
+                  fontSize: 11, fontWeight: 500, letterSpacing: '0.07em',
+                  textTransform: 'uppercase', color: 'var(--text-tertiary)',
+                  lineHeight: 1.4, minWidth: 24, textAlign: 'right',
+                }}>OS</span>
+                <span style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 36, fontWeight: 500,
+                  letterSpacing: '-0.01em', lineHeight: 1.2,
+                  color: 'var(--text-primary)',
+                }}>
+                  −2.00
+                  <span style={{ color: 'var(--text-tertiary)', fontWeight: 400, margin: '0 8px' }}>/</span>
+                  −0.75
+                  <span style={{ color: 'var(--text-tertiary)', fontWeight: 400, margin: '0 8px' }}>×</span>
+                  95
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Confidence badge */}
+          <div style={{ marginBottom: 40 }}>
+            <Badge variant="success">High confidence</Badge>
+          </div>
+
+          {/* Divider */}
+          <div style={{ width: '100%', height: 1, background: 'var(--border-subtle)', marginBottom: 32 }} />
+
+          {/* Before / After */}
+          <div style={{ display: 'flex', gap: 24, width: '100%', marginBottom: 40 }}>
+            {/* Without Refract */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{
+                fontSize: 12, fontWeight: 400, letterSpacing: '0.01em',
+                color: 'var(--text-tertiary)', lineHeight: 1.5,
+              }}>Without Refract</span>
+              <div style={{
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 12,
+                padding: 20,
+              }}>
+                <p style={{
+                  fontSize: 14, lineHeight: 1.7, color: 'var(--text-primary)',
+                  filter: 'blur(2px)', opacity: 0.7,
+                  userSelect: 'none',
+                }}>
+                  {SAMPLE_TEXT}
+                </p>
+              </div>
+            </div>
+
+            {/* With Refract */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{
+                fontSize: 12, fontWeight: 400, letterSpacing: '0.01em',
+                color: 'var(--color-success)', lineHeight: 1.5,
+              }}>With Refract</span>
+              <div style={{
+                background: 'var(--bg-elevated)',
+                border: '1px solid rgba(52,211,153,0.25)',
+                borderRadius: 12,
+                padding: 20,
+                boxShadow: '0 0 20px rgba(52,211,153,0.08)',
+              }}>
+                <p style={{
+                  fontSize: 14, lineHeight: 1.7, color: 'var(--text-primary)',
+                }}>
+                  {SAMPLE_TEXT}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* PD note */}
+          <span style={{
+            fontSize: 12, fontWeight: 400, letterSpacing: '0.01em', lineHeight: 1.5,
+            color: 'var(--text-tertiary)', textAlign: 'center',
+          }}>
+            PD estimated at 63 mm · Update in Settings for best accuracy
+          </span>
+
+        </div>
+      </main>
+    );
+  }
+
+  /* ── Bottom bar ─────────────────────────────────────────────────────── */
+  function BottomBar() {
+    return (
+      <footer style={{
+        height: 64, flexShrink: 0,
+        background: 'var(--bg-base)',
+        borderTop: '1px solid var(--border-subtle)',
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+        gap: 6,
+      }}>
+        <Button variant="primary">Enable correction →</Button>
+        <Button variant="ghost" size="sm">Edit manually</Button>
+      </footer>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
