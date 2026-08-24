@@ -1,18 +1,21 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePrescriptionStore } from '../lib/store/prescription-store'
+import { PageHeader } from '../components/PageHeader'
 
 // ── Shared primitives ─────────────────────────────────────────────────────────
 
-function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
+      type="button"
       role="switch"
       aria-checked={on}
+      aria-label={label}
       onClick={() => onChange(!on)}
       className="relative flex-shrink-0 cursor-pointer p-0 outline-none border-none transition-all duration-150"
       style={{
-        width: 36, height: 22, borderRadius: 11,
+        width: 44, height: 26, borderRadius: 13,
         background: on ? 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)' : '#1E2D60',
         boxShadow: on ? '0 0 8px rgba(75,138,240,0.3)' : 'none',
       }}
@@ -20,8 +23,8 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
       <span
         className="absolute rounded-full bg-white"
         style={{
-          width: 16, height: 16,
-          top: 3, left: on ? 17 : 3,
+          width: 20, height: 20,
+          top: 3, left: on ? 21 : 3,
           boxShadow: '0 1px 3px rgba(0,0,0,0.4)',
           transition: 'left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
         }}
@@ -31,21 +34,26 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 }
 
 function Segmented<T extends string>({
+  label,
   options,
   value,
   onChange,
 }: {
+  label: string
   options: readonly T[]
   value: T
   onChange: (v: T) => void
 }) {
   return (
-    <div className="flex gap-1 flex-shrink-0">
+    <div className="flex gap-1 flex-shrink-0" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
+          type="button"
+          role="radio"
+          aria-checked={value === o}
           key={o}
           onClick={() => onChange(o)}
-          className="h-7 px-3.5 rounded-chip cursor-pointer outline-none transition-all duration-100 text-caption whitespace-nowrap"
+          className="h-9 px-4 rounded-[7px] cursor-pointer outline-none transition-all duration-100 text-body-sm whitespace-nowrap"
           style={{
             background: value === o ? 'rgba(75,138,240,0.14)' : 'transparent',
             border: `1px solid ${value === o ? 'rgba(75,138,240,0.5)' : 'rgba(75,94,191,0.2)'}`,
@@ -61,6 +69,7 @@ function Segmented<T extends string>({
 }
 
 function InlineSlider({
+  label,
   value,
   min,
   max,
@@ -68,6 +77,7 @@ function InlineSlider({
   format,
   onChange,
 }: {
+  label: string
   value: number
   min: number
   max: number
@@ -78,26 +88,26 @@ function InlineSlider({
   const pct = ((value - min) / (max - min)) * 100
   const bg = `linear-gradient(to right, #4B8AF0 0%, #4B8AF0 ${pct}%, #162045 ${pct}%, #162045 100%)`
   return (
-    <div className="flex items-center gap-3 flex-shrink-0">
+    <div className="settings-slider">
       <input
+        aria-label={label}
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-shrink-0 outline-none border-none cursor-pointer"
+        className="refract-range settings-inline-range outline-none border-none cursor-pointer"
         style={{
           WebkitAppearance: 'none',
           appearance: 'none',
-          width: 200,
-          height: 3,
+          height: 5,
           borderRadius: 9999,
           background: bg,
           padding: 0,
         }}
       />
-      <span className="font-mono text-caption text-text-secondary min-w-[42px] text-right">
+      <span className="font-mono text-body-sm font-medium text-text-secondary min-w-[56px] text-right">
         {format(value)}
       </span>
     </div>
@@ -119,15 +129,15 @@ function SettingRow({
 }) {
   return (
     <div
-      className={`flex items-center justify-between gap-6 min-h-[56px] ${
+      className={`setting-row ${
         last ? '' : 'border-b border-border-subtle'
       }`}
     >
-      <div className="flex flex-col gap-1">
-        <span className="text-body-sm text-text-primary">{label}</span>
-        {desc && <span className="text-caption text-text-tertiary">{desc}</span>}
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <span className="text-[15px] leading-6 font-medium text-text-primary">{label}</span>
+        {desc && <span className="text-[14px] leading-5 text-text-tertiary">{desc}</span>}
       </div>
-      <div className="flex-shrink-0">{control}</div>
+      <div className="setting-control">{control}</div>
     </div>
   )
 }
@@ -137,7 +147,7 @@ function SettingRow({
 function SectionLabel({ children, action }: { children: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between mb-4">
-      <span className="text-label uppercase text-text-tertiary tracking-widest">{children}</span>
+      <span className="text-[13px] leading-5 font-semibold uppercase text-text-tertiary tracking-[0.09em]">{children}</span>
       {action}
     </div>
   )
@@ -147,7 +157,7 @@ function SectionLabel({ children, action }: { children: string; action?: React.R
 
 function MonoPill({ children }: { children: string }) {
   return (
-    <span className="font-mono text-caption text-text-secondary bg-bg-elevated border border-border-subtle rounded-[6px] px-2.5 py-1 tracking-wide">
+    <span className="font-mono text-body-sm text-text-secondary bg-bg-elevated border border-border-subtle rounded-[6px] px-3 py-1.5 tracking-wide">
       {children}
     </span>
   )
@@ -176,6 +186,7 @@ function CorrectionTab() {
         desc="Applied on launch."
         control={
           <InlineSlider
+            label="Default strength"
             value={strength} min={0} max={100} format={(v) => `${v}%`}
             onChange={(v) => { setStrength(v); save('defaultStrength', v / 100) }}
           />
@@ -186,6 +197,7 @@ function CorrectionTab() {
         desc="Clear-centre radius."
         control={
           <InlineSlider
+            label="Foveal zone"
             value={foveal} min={20} max={200} step={5} format={(v) => `${v} px`}
             onChange={(v) => { setFoveal(v); save('fovealRadius', v) }}
           />
@@ -196,6 +208,7 @@ function CorrectionTab() {
         desc="Faster, less ringing."
         control={
           <Segmented
+            label="Correction method"
             options={['Unsharp', 'Wiener'] as const}
             value={method}
             onChange={(v) => { setMethod(v); save('correctionMethod', v.toLowerCase()) }}
@@ -208,6 +221,7 @@ function CorrectionTab() {
         last={!advOpen}
         control={
           <Segmented
+            label="Start with correction"
             options={['ON', 'OFF'] as const}
             value={startWith}
             onChange={(v) => { setStart(v); save('startEnabled', v === 'ON') }}
@@ -221,7 +235,7 @@ function CorrectionTab() {
           action={
             <button
               onClick={() => setAdvOpen((o) => !o)}
-              className="flex items-center gap-1 text-caption text-color-interactive bg-transparent border-none cursor-pointer outline-none p-0 hover:opacity-80 transition-opacity"
+              className="flex items-center gap-1.5 text-[14px] text-color-interactive bg-transparent border-none cursor-pointer outline-none p-0 hover:opacity-80 transition-opacity"
             >
               <svg
                 width="13" height="13" viewBox="0 0 24 24" fill="none"
@@ -239,15 +253,16 @@ function CorrectionTab() {
         </SectionLabel>
 
         {!advOpen && (
-          <div
-            className="flex items-center justify-between h-[52px] rounded-btn border border-border-subtle px-4 bg-bg-elevated cursor-pointer"
+          <button
+            type="button"
+            className="flex w-full items-center justify-between h-[60px] rounded-btn border border-border-subtle px-5 bg-bg-elevated cursor-pointer text-left hover:border-border-default transition-colors"
             onClick={() => setAdvOpen(true)}
           >
-            <span className="text-body-sm text-text-tertiary">Advanced correction parameters</span>
+            <span className="text-[15px] text-text-tertiary">Advanced correction parameters</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4E6B8F" strokeWidth="1.5">
               <polyline points="9 18 15 12 9 6" />
             </svg>
-          </div>
+          </button>
         )}
 
         {advOpen && (
@@ -261,7 +276,7 @@ function CorrectionTab() {
                   min={0.01} max={0.2} step={0.01}
                   value={nsr}
                   onChange={(e) => { setNsr(e.target.value); save('nsrOverride', parseFloat(e.target.value)) }}
-                  className="font-mono text-caption text-text-primary bg-bg-elevated border border-border-subtle rounded-input px-3 outline-none w-[90px] h-8 transition-colors"
+                  className="font-mono text-body-sm text-text-primary bg-bg-elevated border border-border-subtle rounded-input px-3 outline-none w-[104px] h-10 transition-colors"
                   onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(75,138,240,0.5)' }}
                   onBlur={(e) => { e.currentTarget.style.borderColor = '' }}
                 />
@@ -272,6 +287,7 @@ function CorrectionTab() {
               last
               control={
                 <Segmented
+                  label="Kernel size"
                   options={['7×7', '9×9', '11×11', '15×15'] as const}
                   value={kernel}
                   onChange={(v) => { setKernel(v); save('kernelSize', parseInt(v)) }}
@@ -320,7 +336,7 @@ function EyeTrackingTab() {
         label="Eye tracking enabled"
         desc="Required for foveal correction."
         control={
-          <Toggle on={enabled} onChange={(v) => { setEnabled(v); save('eyeTrackingEnabled', v) }} />
+          <Toggle label="Eye tracking enabled" on={enabled} onChange={(v) => { setEnabled(v); save('eyeTrackingEnabled', v) }} />
         }
       />
 
@@ -332,7 +348,7 @@ function EyeTrackingTab() {
               <select
                 value={camera}
                 onChange={(e) => { setCamera(e.target.value); save('cameraDeviceId', e.target.value) }}
-                className="h-8 pl-3 pr-8 bg-bg-elevated border border-border-subtle rounded-input text-body-sm text-text-secondary outline-none cursor-pointer appearance-none transition-colors min-w-[200px]"
+                className="h-10 pl-3.5 pr-9 bg-bg-elevated border border-border-subtle rounded-input text-body-sm text-text-secondary outline-none cursor-pointer appearance-none transition-colors min-w-[240px] max-w-full"
                 style={{ WebkitAppearance: 'none' }}
               >
                 {cameras.map((cam, i) => (
@@ -348,7 +364,7 @@ function EyeTrackingTab() {
               </span>
             </div>
           ) : (
-            <span className="text-caption text-text-tertiary">No camera found</span>
+            <span className="text-[14px] text-text-tertiary">No camera found</span>
           )
         }
       />
@@ -360,7 +376,7 @@ function EyeTrackingTab() {
         control={
           <div className="flex items-center gap-3">
             <span
-              className="text-caption px-2 py-0.5 rounded-badge"
+              className="text-[13px] px-2.5 py-1 rounded-badge"
               style={{
                 background: eyeTrackingCalibrated ? 'rgba(52,211,153,0.12)' : 'rgba(251,191,36,0.12)',
                 color:      eyeTrackingCalibrated ? '#34D399' : '#FBBF24',
@@ -370,7 +386,7 @@ function EyeTrackingTab() {
             </span>
             <button
               onClick={() => navigate('/exam/distance')}
-              className="text-caption text-color-interactive bg-bg-elevated border border-border-subtle rounded-btn px-3 py-1 cursor-pointer outline-none hover:border-border-brand transition-colors"
+              className="h-9 text-[14px] text-color-interactive bg-bg-elevated border border-border-subtle rounded-btn px-4 cursor-pointer outline-none hover:border-border-brand transition-colors"
             >
               Recalibrate
             </button>
@@ -383,7 +399,7 @@ function EyeTrackingTab() {
           action={
             <button
               onClick={() => setAdvOpen((o) => !o)}
-              className="flex items-center gap-1 text-caption text-color-interactive bg-transparent border-none cursor-pointer outline-none p-0"
+              className="flex items-center gap-1.5 text-[14px] text-color-interactive bg-transparent border-none cursor-pointer outline-none p-0"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"
                 style={{ transform: advOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }}>
@@ -414,7 +430,7 @@ function EyeTrackingTab() {
                     type="number"
                     value={val}
                     onChange={(e) => { (set as (v: string) => void)(e.target.value); save(key, parseFloat(e.target.value)) }}
-                    className="font-mono text-caption text-text-primary bg-bg-elevated border border-border-subtle rounded-input px-3 outline-none w-[90px] h-8 transition-colors"
+                    className="font-mono text-body-sm text-text-primary bg-bg-elevated border border-border-subtle rounded-input px-3 outline-none w-[104px] h-10 transition-colors"
                     onFocus={(e) => { e.currentTarget.style.borderColor = 'rgba(75,138,240,0.5)' }}
                     onBlur={(e) => { e.currentTarget.style.borderColor = '' }}
                   />
@@ -449,6 +465,7 @@ function DisplayTab() {
         desc="Higher = sharper correction, more GPU."
         control={
           <Segmented
+            label="Capture resolution"
             options={['50%', '75%', '100%'] as const}
             value={resolution}
             onChange={(v) => { setResolution(v); save('captureResolution', v) }}
@@ -460,6 +477,7 @@ function DisplayTab() {
         desc="Maximum correction kernel allowed."
         control={
           <Segmented
+            label="Kernel size limit"
             options={['7', '9', '11', '15'] as const}
             value={kernelLim}
             onChange={(v) => { setKernelLim(v); save('kernelSizeLimit', parseInt(v)) }}
@@ -475,7 +493,7 @@ function DisplayTab() {
             <select
               value={display}
               onChange={(e) => { setDisplay(e.target.value); save('applyTo', e.target.value) }}
-              className="h-8 pl-3 pr-8 bg-bg-elevated border border-border-subtle rounded-input text-body-sm text-text-secondary outline-none cursor-pointer min-w-[200px] transition-colors"
+              className="h-10 pl-3.5 pr-9 bg-bg-elevated border border-border-subtle rounded-input text-body-sm text-text-secondary outline-none cursor-pointer min-w-[240px] max-w-full transition-colors"
               style={{ WebkitAppearance: 'none', appearance: 'none' }}
             >
               {displayOptions.map((o) => <option key={o}>{o}</option>)}
@@ -526,6 +544,7 @@ function SystemTab() {
         desc="Opens on login."
         control={
           <Toggle
+            label="Launch at startup"
             on={launch}
             onChange={(v) => {
               setLaunch(v)
@@ -551,11 +570,11 @@ function SystemTab() {
         control={
           <div className="flex items-center gap-3">
             <button
-              className="text-caption text-text-secondary bg-bg-elevated border border-border-subtle rounded-btn px-3 py-1.5 cursor-pointer outline-none hover:border-border-brand hover:text-text-primary transition-colors"
+              className="h-9 text-[14px] text-text-secondary bg-bg-elevated border border-border-subtle rounded-btn px-4 cursor-pointer outline-none hover:border-border-brand hover:text-text-primary transition-colors"
             >
               Check now
             </button>
-            <span className="text-caption text-text-tertiary">Last checked: today</span>
+            <span className="text-[13px] text-text-tertiary">Last checked: today</span>
           </div>
         }
       />
@@ -570,7 +589,7 @@ function SystemTab() {
           desc="Local app support folder."
           last
           control={
-            <span className="font-mono text-caption text-text-tertiary tracking-wide whitespace-nowrap">
+            <span className="max-w-full overflow-hidden text-ellipsis font-mono text-[13px] text-text-tertiary tracking-wide whitespace-nowrap" title={dataPath}>
               {dataPath}
             </span>
           }
@@ -580,19 +599,19 @@ function SystemTab() {
           <div className="flex gap-3">
             <button
               onClick={() => (window as any).electronAPI?.openDataFolder?.()}
-              className="text-caption text-text-secondary bg-bg-elevated border border-border-subtle rounded-btn px-3 py-1.5 cursor-pointer outline-none hover:border-border-brand hover:text-text-primary transition-colors"
+              className="h-9 text-[14px] text-text-secondary bg-bg-elevated border border-border-subtle rounded-btn px-4 cursor-pointer outline-none hover:border-border-brand hover:text-text-primary transition-colors"
             >
               Open folder
             </button>
             <button
               onClick={handleDelete}
               disabled={deleting}
-              className="text-caption text-color-danger bg-color-danger/10 border border-color-danger/30 rounded-btn px-3 py-1.5 cursor-pointer outline-none hover:bg-color-danger/20 transition-colors disabled:opacity-50"
+              className="h-9 text-[14px] text-color-danger bg-color-danger/10 border border-color-danger/30 rounded-btn px-4 cursor-pointer outline-none hover:bg-color-danger/20 transition-colors disabled:opacity-50"
             >
               {deleting ? 'Deleting…' : 'Delete all data'}
             </button>
           </div>
-          <span className="text-caption text-color-danger">
+          <span className="text-[13px] text-color-danger">
             This removes your prescription and settings.
           </span>
         </div>
@@ -651,8 +670,8 @@ function PrivacyTab() {
         >
           <span className="text-text-tertiary flex-shrink-0 mt-0.5">{icon}</span>
           <div className="flex flex-col gap-1">
-            <span className="text-body-sm font-medium text-text-primary">{label}</span>
-            <span className="text-caption text-text-tertiary">{desc}</span>
+            <span className="text-[15px] font-medium text-text-primary">{label}</span>
+            <span className="text-[14px] leading-5 text-text-tertiary">{desc}</span>
           </div>
         </div>
       ))}
@@ -664,7 +683,7 @@ function PrivacyTab() {
               ;(window as any).electronAPI?.clearAllData?.().then(() => navigate('/'))
             }
           }}
-          className="text-caption text-color-danger bg-color-danger/10 border border-color-danger/30 rounded-btn px-4 py-2 cursor-pointer outline-none hover:bg-color-danger/20 transition-colors"
+          className="h-10 text-[14px] text-color-danger bg-color-danger/10 border border-color-danger/30 rounded-btn px-4 cursor-pointer outline-none hover:bg-color-danger/20 transition-colors"
         >
           Delete all stored data
         </button>
@@ -680,14 +699,43 @@ type Tab = typeof TABS[number]
 
 function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
   return (
-    <div className="flex border-b border-border-subtle mb-8 flex-shrink-0">
-      {TABS.map((t) => {
+    <div className="settings-tabs" role="tablist" aria-label="Settings categories">
+      {TABS.map((t, index) => {
         const isActive = t === active
+        const tabId = `settings-tab-${t.toLowerCase().replace(' ', '-')}`
+        const focusTab = (nextIndex: number) => {
+          const nextTab = TABS[nextIndex]
+          onSelect(nextTab)
+          requestAnimationFrame(() => {
+            document.getElementById(`settings-tab-${nextTab.toLowerCase().replace(' ', '-')}`)?.focus()
+          })
+        }
         return (
           <button
+            type="button"
+            role="tab"
+            id={tabId}
+            aria-selected={isActive}
+            aria-controls="settings-tabpanel"
+            tabIndex={isActive ? 0 : -1}
             key={t}
             onClick={() => onSelect(t)}
-            className="relative h-10 px-5 cursor-pointer bg-transparent border-none outline-none transition-colors text-body-sm whitespace-nowrap"
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight') {
+                event.preventDefault()
+                focusTab((index + 1) % TABS.length)
+              } else if (event.key === 'ArrowLeft') {
+                event.preventDefault()
+                focusTab((index - 1 + TABS.length) % TABS.length)
+              } else if (event.key === 'Home') {
+                event.preventDefault()
+                focusTab(0)
+              } else if (event.key === 'End') {
+                event.preventDefault()
+                focusTab(TABS.length - 1)
+              }
+            }}
+            className="relative h-[46px] px-5 cursor-pointer bg-transparent border-none outline-none transition-colors text-[15px] whitespace-nowrap"
             style={{
               color: isActive ? '#FFFFFF' : '#4E6B8F',
               fontWeight: isActive ? 500 : 400,
@@ -714,20 +762,24 @@ export function Settings() {
   const [tab, setTab] = useState<Tab>('Correction')
 
   return (
-    <div className="h-full flex flex-col bg-bg-primary overflow-hidden px-10 pt-6">
-      {/* Page header */}
-      <div className="mb-8 flex-shrink-0">
-        <span className="text-heading-xl text-text-primary">Settings</span>
-      </div>
+    <div className="settings-page">
+      <div className="settings-content">
+        <PageHeader title="Settings" className="settings-header" />
 
-      <TabBar active={tab} onSelect={setTab} />
+        <TabBar active={tab} onSelect={setTab} />
 
-      <div className="flex-1 overflow-y-auto pb-8">
-        {tab === 'Correction'   && <CorrectionTab />}
-        {tab === 'Eye Tracking' && <EyeTrackingTab />}
-        {tab === 'Display'      && <DisplayTab />}
-        {tab === 'System'       && <SystemTab />}
-        {tab === 'Privacy'      && <PrivacyTab />}
+        <div
+          id="settings-tabpanel"
+          className="settings-body"
+          role="tabpanel"
+          aria-labelledby={`settings-tab-${tab.toLowerCase().replace(' ', '-')}`}
+        >
+          {tab === 'Correction'   && <CorrectionTab />}
+          {tab === 'Eye Tracking' && <EyeTrackingTab />}
+          {tab === 'Display'      && <DisplayTab />}
+          {tab === 'System'       && <SystemTab />}
+          {tab === 'Privacy'      && <PrivacyTab />}
+        </div>
       </div>
     </div>
   )

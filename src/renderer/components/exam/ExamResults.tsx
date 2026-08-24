@@ -348,7 +348,7 @@ export function ExamResults({
       >
         {saved ? (
           <span className="text-caption text-text-tertiary font-primary" style={{ letterSpacing: '0.01em' }}>
-            Saved to your computer — loads automatically each time you open Refract.
+            Saved to your computer. It loads automatically each time you open Refract.
           </span>
         ) : (
           <>

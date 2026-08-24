@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PageHeader } from '../components/PageHeader'
 
 // ── Help page — plain-language guide to vision terms ─────────────────────────
 
@@ -176,6 +177,34 @@ function EyeCard({ side, color, latin, mnemonic }: {
   )
 }
 
+function EyeDiagramHalf({
+  centerX,
+  code,
+  eyeName,
+  latin,
+  color,
+}: {
+  centerX: number
+  code: 'OD' | 'OS'
+  eyeName: string
+  latin: string
+  color: string
+}) {
+  return (
+    <g transform={`translate(${centerX} 76)`}>
+      <ellipse rx="44" ry="24" fill="none" stroke={color} strokeWidth="2.25" vectorEffect="non-scaling-stroke" />
+      <circle r="13" fill="none" stroke={color} strokeWidth="1.5" opacity="0.72" vectorEffect="non-scaling-stroke" />
+      <circle r="4.5" fill={color} opacity="0.58" />
+      <text y="-58" textAnchor="middle" fill={color} fontSize="20" fontWeight="800"
+        fontFamily="Inter, sans-serif">{code}</text>
+      <text y="-41" textAnchor="middle" fill={T.textTert} fontSize="10.5"
+        fontFamily="Inter, sans-serif" letterSpacing="0.04em">{eyeName}</text>
+      <text y="50" textAnchor="middle" fill={T.textTert} fontSize="10.5"
+        fontFamily="Inter, sans-serif" fontStyle="italic">{latin}</text>
+    </g>
+  )
+}
+
 // ── FAQ accordion ─────────────────────────────────────────────────────────────
 
 const FAQS = [
@@ -184,7 +213,7 @@ const FAQS = [
     a: 'Nope! That\'s the whole point. Refract adjusts your screen so you can see it clearly without glasses. You can still wear them if you like, but try without first.',
   },
   {
-    q: 'My prescription says "Plano" — what does that mean?',
+    q: 'What does "Plano" mean on my prescription?',
     a: '"Plano" is just a fancy way of saying zero. It means that eye doesn\'t need a sphere correction. It\'s perfectly fine to leave it as 0.00.',
   },
   {
@@ -197,7 +226,7 @@ const FAQS = [
   },
   {
     q: 'Is it safe to use Refract for long periods?',
-    a: 'Yes! Refract doesn\'t emit anything or change your eyes. It just adjusts pixels on your screen — the same way your glasses bend light. Your eyes are completely safe.',
+    a: 'Yes! Refract doesn\'t emit anything or change your eyes. It just adjusts pixels on your screen, much like your glasses bend light. Your eyes are completely safe.',
   },
   {
     q: 'What\'s the difference between nearsighted and farsighted?',
@@ -246,35 +275,24 @@ export function Help() {
   const [openFaq, setOpenFaq] = useState<number | null>(null)
 
   return (
-    <div style={{
-      height: '100%', overflowY: 'auto', background: T.bg,
-      padding: '36px 44px',
-      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    }}>
+    <div className="help-page" style={{ background: T.bg }}>
+      <div className="help-content">
 
-      {/* ── Page header ──────────────────────────────────────────────────── */}
-      <div style={{ marginBottom: 52 }}>
-        <div style={{
+      <PageHeader
+        title="Understanding Your Vision"
+        description="No confusing doctor words here. We explain everything in plain, simple language, as if you're hearing it for the first time."
+        className="help-header"
+        eyebrow={<div style={{
           display: 'inline-flex', alignItems: 'center', gap: 8,
           background: 'rgba(75,138,240,0.1)', border: '1px solid rgba(75,138,240,0.2)',
-          borderRadius: 8, padding: '5px 12px', marginBottom: 18,
+          borderRadius: 8, padding: '5px 12px',
         }}>
           <QuestionIcon size={14} color={T.blue} />
           <span style={{ fontSize: 12, color: T.blue, fontWeight: 500, letterSpacing: '0.03em' }}>
             Vision Guide
           </span>
-        </div>
-        <h1 style={{
-          fontSize: 30, fontWeight: 700, color: T.text,
-          letterSpacing: '-0.02em', lineHeight: 1.2, marginBottom: 12,
-        }}>
-          Understanding your vision
-        </h1>
-        <p style={{ fontSize: 16, color: T.textSec, lineHeight: 1.7, maxWidth: 540 }}>
-          No confusing doctor words here. We explain everything in plain, simple language —
-          like you're hearing it for the very first time.
-        </p>
-      </div>
+        </div>}
+      />
 
       {/* ── Your two eyes ─────────────────────────────────────────────────── */}
       <section style={{ marginBottom: 52 }}>
@@ -286,49 +304,38 @@ export function Help() {
           padding: '24px 28px', marginBottom: 16,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <svg viewBox="0 0 480 120" style={{ width: '100%', maxWidth: 460, height: 'auto' }}>
-            {/* Face outline */}
-            <ellipse cx="240" cy="70" rx="180" ry="55" fill="none"
-              stroke="rgba(75,94,191,0.2)" strokeWidth="1" />
-
-            {/* Right eye (OD) — left side of diagram = person's right */}
-            <g transform="translate(120,70)">
-              <ellipse rx="44" ry="26" fill="none" stroke={T.blue} strokeWidth="2" />
-              <circle r="13" fill="none" stroke={T.blue} strokeWidth="1.5" opacity="0.7" />
-              <circle r="5" fill={T.blue} opacity="0.5" />
-              <text y="-40" textAnchor="middle" fill={T.blue} fontSize="20" fontWeight="800"
-                fontFamily="Inter, sans-serif">OD</text>
-              <text y="-24" textAnchor="middle" fill={T.textTert} fontSize="11"
-                fontFamily="Inter, sans-serif">RIGHT EYE</text>
-              <text y="46" textAnchor="middle" fill={T.textTert} fontSize="10"
-                fontFamily="Inter, sans-serif" fontStyle="italic">Oculus Dexter</text>
-            </g>
-
-            {/* Left eye (OS) — right side of diagram = person's left */}
-            <g transform="translate(360,70)">
-              <ellipse rx="44" ry="26" fill="none" stroke={T.purple} strokeWidth="2" />
-              <circle r="13" fill="none" stroke={T.purple} strokeWidth="1.5" opacity="0.7" />
-              <circle r="5" fill={T.purple} opacity="0.5" />
-              <text y="-40" textAnchor="middle" fill={T.purple} fontSize="20" fontWeight="800"
-                fontFamily="Inter, sans-serif">OS</text>
-              <text y="-24" textAnchor="middle" fill={T.textTert} fontSize="11"
-                fontFamily="Inter, sans-serif">LEFT EYE</text>
-              <text y="46" textAnchor="middle" fill={T.textTert} fontSize="10"
-                fontFamily="Inter, sans-serif" fontStyle="italic">Oculus Sinister</text>
-            </g>
-
-            {/* Center divider (nose area) */}
-            <line x1="240" y1="30" x2="240" y2="110"
-              stroke="rgba(75,94,191,0.12)" strokeWidth="1" strokeDasharray="4 4" />
+          <svg
+            viewBox="0 0 480 140"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-labelledby="eye-diagram-title eye-diagram-description"
+            style={{ display: 'block', width: '100%', maxWidth: 520, height: 'auto' }}
+          >
+            <title id="eye-diagram-title">Right and left eye prescription labels</title>
+            <desc id="eye-diagram-description">A symmetrical diagram showing OD in blue for the right eye and OS in purple for the left eye.</desc>
+            <path
+              d="M60 76 C60 45 141 21 240 21 C339 21 420 45 420 76"
+              fill="none" stroke="rgba(75,94,191,0.2)" strokeWidth="1"
+              strokeLinecap="round" vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d="M60 76 C60 93 68 106 82 116 M165 125 C188 130 213 131 240 131 C267 131 292 130 315 125 M398 116 C412 106 420 93 420 76"
+              fill="none" stroke="rgba(75,94,191,0.2)" strokeWidth="1"
+              strokeLinecap="round" vectorEffect="non-scaling-stroke"
+            />
+            <line x1="240" y1="42" x2="240" y2="116"
+              stroke="rgba(75,94,191,0.14)" strokeWidth="1" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" />
+            <EyeDiagramHalf centerX={120} code="OD" eyeName="RIGHT EYE" latin="Oculus Dexter" color={T.blue} />
+            <EyeDiagramHalf centerX={360} code="OS" eyeName="LEFT EYE" latin="Oculus Sinister" color={T.purple} />
           </svg>
         </div>
 
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div className="help-eye-cards">
           <EyeCard
             side="OD"
             color={T.blue}
             latin="Oculus Dexter"
-            mnemonic={`"Dexter" is Latin for right — think of a right-handed person! On your prescription, OD always means your right eye.`}
+            mnemonic={`"Dexter" is Latin for right. Think of a right-handed person! On your prescription, OD always means your right eye.`}
           />
           <EyeCard
             side="OS"
@@ -350,7 +357,7 @@ export function Help() {
           accent={T.blue}
         >
           <p style={{ marginBottom: 12 }}>
-            Sphere is the main number — it tells us how much your eyes need help to see clearly.
+            Sphere is the main number. It tells us how much your eyes need help to see clearly.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{
@@ -411,7 +418,7 @@ export function Help() {
           accent={T.amber}
         >
           <p style={{ marginBottom: 12 }}>
-            Cylinder is all about <strong style={{ color: T.text }}>astigmatism</strong> — a long word that just means
+            Cylinder is all about <strong style={{ color: T.text }}>astigmatism</strong>, a long word that just means
             "your eye isn't a perfect round ball shape."
           </p>
           <div style={{ display: 'flex', gap: 12, marginBottom: 14 }}>
@@ -424,7 +431,7 @@ export function Help() {
                 <circle cx="30" cy="30" r="22" fill="none" stroke={T.green} strokeWidth="2" />
               </svg>
               <div style={{ fontSize: 13, fontWeight: 600, color: T.green }}>CYL = 0</div>
-              <div style={{ fontSize: 12, color: T.textTert, marginTop: 4 }}>Nice round eye — no astigmatism</div>
+              <div style={{ fontSize: 12, color: T.textTert, marginTop: 4 }}>Nice round eye, no astigmatism</div>
             </div>
             <div style={{
               flex: 1, textAlign: 'center' as const,
@@ -435,11 +442,11 @@ export function Help() {
                 <ellipse cx="30" cy="30" rx="26" ry="16" fill="none" stroke={T.amber} strokeWidth="2" />
               </svg>
               <div style={{ fontSize: 13, fontWeight: 600, color: T.amber }}>CYL ≠ 0</div>
-              <div style={{ fontSize: 12, color: T.textTert, marginTop: 4 }}>Oval-shaped — has astigmatism</div>
+              <div style={{ fontSize: 12, color: T.textTert, marginTop: 4 }}>Oval-shaped eye with astigmatism</div>
             </div>
           </div>
           <p style={{ fontSize: 14, color: T.textSec, lineHeight: 1.7 }}>
-            With astigmatism, things can look smeared, shadowed, or blurry in one direction — like looking through a slightly warped window.
+            With astigmatism, things can look smeared, shadowed, or blurry in one direction, like looking through a slightly warped window.
           </p>
         </Card>
 
@@ -450,7 +457,7 @@ export function Help() {
           accent={T.teal}
         >
           <p style={{ marginBottom: 14 }}>
-            Axis is a number from <strong style={{ color: T.text }}>1 to 180</strong> — think of it like a compass angle.
+            Axis is a number from <strong style={{ color: T.text }}>1 to 180</strong>. Think of it like a compass angle.
           </p>
           <div style={{
             display: 'flex', gap: 16, alignItems: 'center',
@@ -483,12 +490,12 @@ export function Help() {
           accent={T.green}
         >
           <p style={{ marginBottom: 14 }}>
-            Your glasses or contacts work by physically bending light before it hits your eye. Refract does something similar — but digitally:
+            Your glasses or contacts work by physically bending light before it hits your eye. Refract does something similar, but digitally:
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
             {[
               { n: '1', title: 'Takes your numbers', body: 'Refract reads your sphere, cylinder, and axis to understand the exact shape of your eye\'s blur.' },
-              { n: '2', title: 'Calculates the correction', body: 'It works out a mathematical "sharpening filter" that is the opposite of your eye\'s blur — like a lens, but in software.' },
+              { n: '2', title: 'Calculates the correction', body: 'It works out a mathematical "sharpening filter" that is the opposite of your eye\'s blur, like a lens in software.' },
               { n: '3', title: 'Applies it to your screen', body: 'The correction is applied in real-time to what your screen shows, making it look clear even without glasses.' },
             ].map(step => (
               <div key={step.n} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
@@ -535,6 +542,7 @@ export function Help() {
         </p>
       </div>
 
+      </div>
     </div>
   )
 }

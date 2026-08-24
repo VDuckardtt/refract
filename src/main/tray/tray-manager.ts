@@ -37,7 +37,7 @@ export class TrayManager {
       : this.makeFallbackIcon()
 
     this.tray = new Tray(this.baseIcon)
-    this.tray.setToolTip('Refract — Vision Correction')
+    this.tray.setToolTip('Refract: Vision Correction')
 
     // Left-click toggles the main window; right-click shows the context menu.
     this.tray.on('click', () => this.mainWindow.toggle())
@@ -131,11 +131,11 @@ export class TrayManager {
       // the renderer if higher fidelity is needed later.
       void dot // dot prepared; used below as the enabled indicator
       this.tray.setImage(base)
-      this.tray.setToolTip('Refract — Correction ON')
+      this.tray.setToolTip('Refract: Correction ON')
     } else {
       const base = this.baseIcon.isEmpty() ? this.makeFallbackIcon() : this.baseIcon
       this.tray.setImage(base)
-      this.tray.setToolTip('Refract — Correction OFF')
+      this.tray.setToolTip('Refract: Correction OFF')
     }
   }
 

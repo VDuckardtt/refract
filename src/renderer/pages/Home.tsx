@@ -1,24 +1,19 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePrescriptionStore } from '../lib/store/prescription-store'
 import { CorrectionControls } from '../components/correction/CorrectionControls'
 import type { EyePrescription } from '../lib/types/prescription'
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 function fmtDiop(d: number): string {
   return `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)}`
 }
-
-// ── Status dot ────────────────────────────────────────────────────────────────
 
 function StatusDot({ active }: { active: boolean }) {
   return (
     <span
       className="inline-block rounded-full flex-shrink-0"
       style={{
-        width: 8,
-        height: 8,
+        width: 9,
+        height: 9,
         background: active ? '#34D399' : '#253580',
         boxShadow: active ? '0 0 6px rgba(52,211,153,0.6)' : 'none',
         transition: 'all 0.2s ease',
@@ -27,19 +22,18 @@ function StatusDot({ active }: { active: boolean }) {
   )
 }
 
-// ── Toggle ────────────────────────────────────────────────────────────────────
-
 function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
   return (
     <button
       role="switch"
       aria-checked={on}
+      aria-label="Toggle correction"
       onClick={onChange}
       className="relative flex-shrink-0 cursor-pointer p-0 outline-none border-none transition-all duration-150"
       style={{
-        width: 40,
-        height: 24,
-        borderRadius: 12,
+        width: 44,
+        height: 26,
+        borderRadius: 13,
         background: on
           ? 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)'
           : '#1E2D60',
@@ -49,10 +43,10 @@ function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
       <span
         className="absolute rounded-full bg-white"
         style={{
-          width: 18,
-          height: 18,
+          width: 20,
+          height: 20,
           top: 3,
-          left: on ? 19 : 3,
+          left: on ? 21 : 3,
           boxShadow: '0 1px 3px rgba(0,0,0,0.4)',
           transition: 'left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
         }}
@@ -61,83 +55,64 @@ function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
   )
 }
 
-// ── Prescription row ──────────────────────────────────────────────────────────
-
 function RxRow({ label, rx }: { label: 'OD' | 'OS'; rx: EyePrescription }) {
   const hasCyl = rx.cylinder != null && rx.cylinder !== 0
+  const eyeName = label === 'OD' ? 'Right eye' : 'Left eye'
+  const needsCompactValues = Math.abs(rx.sphere) >= 10 || (rx.axis ?? 0) >= 100
 
   return (
-    <div className="flex items-baseline gap-4">
-      {/* Eye label */}
-      <span className="text-label uppercase text-text-tertiary w-8 flex-shrink-0 font-medium tracking-widest">
-        {label}
-      </span>
+    <div className="home-rx-readout">
+      <div className="home-rx-label-row">
+        <span className="home-rx-label">{label}</span>
+        <span className="home-rx-eye-name">{eyeName}</span>
+      </div>
 
-      {/* Sphere */}
-      <span className="font-mono text-text-primary text-4xl leading-none">
-        {fmtDiop(rx.sphere)}
-      </span>
-
-      {!hasCyl && (
-        <span className="font-mono text-text-tertiary text-xl leading-none">DS</span>
-      )}
-
-      {hasCyl && rx.cylinder != null && (
-        <>
-          <span className="font-mono text-text-tertiary text-2xl leading-none">/</span>
-          <span className="font-mono text-text-primary text-4xl leading-none">
-            {fmtDiop(rx.cylinder)}
-          </span>
-          <span className="font-mono text-text-tertiary text-2xl leading-none">×</span>
-          <span className="font-mono text-text-primary text-4xl leading-none">
-            {rx.axis ?? 0}
-          </span>
-        </>
-      )}
+      <div className={`home-rx-value-row${needsCompactValues ? ' home-rx-value-row--compact' : ''}`}>
+        <span className="home-rx-value">{fmtDiop(rx.sphere)}</span>
+        {!hasCyl && <span className="home-rx-unit">DS</span>}
+        {hasCyl && rx.cylinder != null && (
+          <>
+            <span className="home-rx-operator">/</span>
+            <span className="home-rx-value">{fmtDiop(rx.cylinder)}</span>
+            <span className="home-rx-operator">×</span>
+            <span className="home-rx-value home-rx-axis">{rx.axis ?? 0}</span>
+          </>
+        )}
+      </div>
     </div>
   )
 }
 
-// ── Quick action card ─────────────────────────────────────────────────────────
-
 type QuickAction = {
   label: string
+  description: string
   path: string
   Icon: React.FC<{ className?: string }>
 }
 
-function QuickActionCard({ label, path, Icon }: QuickAction) {
+function QuickActionCard({ label, description, path, Icon }: QuickAction) {
   const navigate = useNavigate()
-  const [hovered, setHovered] = useState(false)
 
   return (
-    <button
-      onClick={() => navigate(path)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={[
-        'flex-1 h-[88px] flex flex-col items-start justify-center gap-2',
-        'bg-bg-elevated rounded-card-lg px-5 cursor-pointer outline-none',
-        'border transition-all duration-150',
-        hovered ? 'border-border-brand shadow-glow-brand' : 'border-border-subtle',
-      ].join(' ')}
-      style={{
-        borderTopColor: hovered
-          ? 'rgba(75,138,240,0.5)'
-          : 'rgba(255,255,255,0.04)',
-      }}
-    >
-      <Icon className="text-color-blue" />
-      <span className="text-heading-sm text-text-primary">{label}</span>
+    <button onClick={() => navigate(path)} className="home-quick-action">
+      <span className="home-quick-action__icon">
+        <Icon className="text-color-blue" />
+      </span>
+      <span className="home-quick-action__copy">
+        <span className="home-quick-action__title">{label}</span>
+        <span className="home-quick-action__description">{description}</span>
+      </span>
+      <svg className="home-quick-action__arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M4 9h9M10 5l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </button>
   )
 }
 
-// ── Quick actions data ────────────────────────────────────────────────────────
-
 const QUICK_ACTIONS: QuickAction[] = [
   {
     label: 'Exam',
+    description: 'Start a guided vision check',
     path: '/exam',
     Icon: ({ className }) => (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -150,6 +125,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   },
   {
     label: 'Prescription',
+    description: 'Review or edit your values',
     path: '/prescription',
     Icon: ({ className }) => (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -164,6 +140,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   },
   {
     label: 'Settings',
+    description: 'Tune correction preferences',
     path: '/settings',
     Icon: ({ className }) => (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -176,140 +153,96 @@ const QUICK_ACTIONS: QuickAction[] = [
   },
 ]
 
-// ── Home ──────────────────────────────────────────────────────────────────────
-
 export function Home() {
   const navigate = useNavigate()
-
-  const prescription       = usePrescriptionStore((s) => s.prescription)
-  const correctionEnabled  = usePrescriptionStore((s) => s.correctionEnabled)
+  const prescription = usePrescriptionStore((s) => s.prescription)
+  const correctionEnabled = usePrescriptionStore((s) => s.correctionEnabled)
   const eyeTrackingCalibrated = usePrescriptionStore((s) => s.eyeTrackingCalibrated)
-  const viewingDistanceCm  = usePrescriptionStore((s) => s.viewingDistanceCm)
-  const activeEye          = usePrescriptionStore((s) => s.activeEye)
-  const toggleCorrection   = usePrescriptionStore((s) => s.toggleCorrection)
+  const viewingDistanceCm = usePrescriptionStore((s) => s.viewingDistanceCm)
+  const activeEye = usePrescriptionStore((s) => s.activeEye)
+  const toggleCorrection = usePrescriptionStore((s) => s.toggleCorrection)
 
   const eyeLabel = activeEye === 'both' ? 'Both' : activeEye
-
   const stats = [
     {
       label: 'Eye tracking',
       value: eyeTrackingCalibrated ? 'Calibrated ✓' : 'Not calibrated',
     },
     { label: 'Distance', value: `${viewingDistanceCm} cm` },
-    { label: 'Eye',      value: eyeLabel },
+    { label: 'Selected eye', value: eyeLabel },
   ]
 
   return (
-    <div
-      className="relative flex h-full overflow-hidden bg-bg-primary"
-      style={{ padding: '32px 36px 32px 40px', gap: 28 }}
-    >
-      {/* Shortcut chip */}
-      <div className="absolute top-5 right-9 z-10 px-[11px] py-[5px] bg-bg-elevated border border-border-subtle rounded-full">
-        <span className="font-mono text-caption text-text-tertiary tracking-wide">
-          ⌘ Shift V
-        </span>
+    <div className="home-shell">
+      <div className="home-shortcut-chip">
+        <span className="font-mono text-caption text-text-tertiary tracking-wide">⌘ Shift V</span>
       </div>
 
-      {/* ── Left column ─────────────────────────────────────────────────── */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <section className="home-workspace">
+        <div className="home-stage">
+          {prescription ? (
+            <div className="home-dashboard">
+              <div className="home-status">
+                <StatusDot active={correctionEnabled} />
+                <span>{correctionEnabled ? 'Correction active' : 'Correction inactive'}</span>
+              </div>
 
-        {prescription ? (
-          /* ── Prescription hero ── */
-          <div className="relative flex flex-col">
+              <div className="home-rx-grid">
+                <RxRow label="OD" rx={prescription.OD} />
+                <RxRow label="OS" rx={prescription.OS} />
+              </div>
 
-            {/* Radial glow */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'radial-gradient(600px circle at 50% 35%, rgba(75,138,240,0.05) 0%, transparent 70%)',
-              }}
-            />
-
-            {/* Status */}
-            <div className="flex items-center justify-center gap-2 mb-3 relative z-[1]">
-              <StatusDot active={correctionEnabled} />
-              <span className="text-body-sm text-text-secondary">
-                {correctionEnabled ? 'Correction active' : 'Correction inactive'}
-              </span>
-            </div>
-
-            {/* Rx values */}
-            <div className="flex flex-col gap-4 relative z-[1] py-2">
-              <RxRow label="OD" rx={prescription.OD} />
-              <RxRow label="OS" rx={prescription.OS} />
-            </div>
-
-            {/* Toggle row */}
-            <div className="flex items-center justify-between bg-bg-elevated border border-border-subtle rounded-card px-5 py-3 mt-8 relative z-[1]">
-              <span className="text-body-sm text-text-secondary">Correction</span>
-              <Toggle on={correctionEnabled} onChange={toggleCorrection} />
-            </div>
-
-            {/* Stats row */}
-            <div className="flex items-center mt-4 relative z-[1]">
-              {stats.map((stat, i) => (
-                <div
-                  key={stat.label}
-                  className="flex-1 flex items-center justify-center gap-1.5 relative"
-                >
-                  {i > 0 && (
-                    <div
-                      className="absolute left-0 top-1/2 -translate-y-1/2"
-                      style={{
-                        width: 1,
-                        height: 16,
-                        background: 'rgba(75,94,191,0.3)',
-                      }}
-                    />
-                  )}
-                  <span className="text-caption text-text-tertiary">{stat.label}</span>
-                  <span className="text-body-sm font-medium text-text-primary">
-                    {stat.value}
+              <div className="home-correction-row">
+                <div>
+                  <span className="home-correction-row__title">Correction</span>
+                  <span className="home-correction-row__hint">
+                    {correctionEnabled ? 'Applied to your selected eye view' : 'Ready when you need it'}
                   </span>
                 </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          /* ── No prescription CTA ── */
-          <div className="flex flex-1 flex-col items-center justify-center gap-6 py-16">
-            <h2 className="text-heading-md text-text-primary text-center max-w-[280px]">
-              Set up your prescription to get started
-            </h2>
-            <div className="flex gap-3">
-              <button
-                onClick={() => navigate('/exam')}
-                className="px-5 py-2.5 rounded-btn text-body-sm font-medium text-text-on-brand cursor-pointer border-none outline-none transition-all duration-150 hover:brightness-110"
-                style={{
-                  background: 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)',
-                }}
-              >
-                Take Eye Exam →
-              </button>
-              <button
-                onClick={() => navigate('/prescription')}
-                className="px-5 py-2.5 rounded-btn text-body-sm font-medium text-text-secondary bg-bg-elevated border border-border-default cursor-pointer outline-none transition-all duration-150 hover:border-border-brand hover:text-text-primary"
-              >
-                Enter Prescription
-              </button>
-            </div>
-          </div>
-        )}
+                <Toggle on={correctionEnabled} onChange={toggleCorrection} />
+              </div>
 
-        {/* ── Quick actions — pinned to bottom ── */}
-        <div className="flex gap-4 mt-auto pt-8">
-          {QUICK_ACTIONS.map((a) => (
-            <QuickActionCard key={a.label} {...a} />
+              <div className="home-stats-grid">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="home-stat">
+                    <span className="home-stat__label">{stat.label}</span>
+                    <span className="home-stat__value">{stat.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="home-empty-state">
+              <h1>Set up your prescription to get started</h1>
+              <p>Enter your current values or take the guided eye exam.</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  onClick={() => navigate('/exam')}
+                  className="px-6 py-3 rounded-btn text-body-sm font-medium text-text-on-brand cursor-pointer border-none outline-none transition-all duration-150 hover:brightness-110 bg-brand-gradient"
+                >
+                  Take Eye Exam →
+                </button>
+                <button
+                  onClick={() => navigate('/prescription')}
+                  className="px-6 py-3 rounded-btn text-body-sm font-medium text-text-secondary bg-bg-elevated border border-border-default cursor-pointer outline-none transition-all duration-150 hover:border-border-brand hover:text-text-primary"
+                >
+                  Enter Prescription
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="home-quick-grid">
+          {QUICK_ACTIONS.map((action) => (
+            <QuickActionCard key={action.label} {...action} />
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* ── Right column: correction controls ── */}
-      <div className="flex-shrink-0 self-start sticky top-0">
+      <aside className="home-control-column" aria-label="Correction controls">
         <CorrectionControls />
-      </div>
+      </aside>
     </div>
   )
 }

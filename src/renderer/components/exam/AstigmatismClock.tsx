@@ -383,7 +383,7 @@ export function AstigmatismClock({
             className="text-caption text-text-tertiary font-primary bg-transparent border-none cursor-pointer p-0 hover:text-text-secondary transition-colors"
             style={{ borderBottom: '1px solid rgba(78,107,143,0.3)', lineHeight: 1.4 }}
           >
-            'No difference' — skip astigmatism
+            Choose 'No difference' to skip astigmatism
           </button>
         </div>
       </div>

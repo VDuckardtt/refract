@@ -21,7 +21,7 @@ export class CorrectionRenderer {
   constructor(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2');
     if (!gl) {
-      throw new Error('WebGL2 not supported — cannot run correction overlay');
+      throw new Error('WebGL2 is not supported, so the correction overlay cannot run');
     }
     this.canvas = canvas;
     this.gl = gl;

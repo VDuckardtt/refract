@@ -61,7 +61,9 @@ function BigToggle({ on, onChange }: { on: boolean; onChange: () => void }) {
   return (
     <button
       onClick={onChange}
-      aria-pressed={on}
+      role="switch"
+      aria-checked={on}
+      aria-label="Toggle correction"
       style={{
         width: 56, height: 32, borderRadius: 32,
         background: on ? C.grad : '#1A2652',
@@ -89,7 +91,9 @@ function SmToggle({ on, onChange }: { on: boolean; onChange: () => void }) {
   return (
     <button
       onClick={onChange}
-      aria-pressed={on}
+      role="switch"
+      aria-checked={on}
+      aria-label="Toggle gaze indicator"
       style={{
         width: 36, height: 22, borderRadius: 22,
         background: on ? C.grad : '#1A2652',
@@ -113,15 +117,19 @@ function SmToggle({ on, onChange }: { on: boolean; onChange: () => void }) {
 
 // ─── Segmented control ────────────────────────────────────────────────────────
 
-function Seg<T extends string>({ options, value, onChange }: {
+function Seg<T extends string>({ label, options, value, onChange }: {
+  label: string
   options: readonly T[]
   value: T
   onChange: (v: T) => void
 }) {
   return (
-    <div style={{ display: 'flex', gap: 4, width: '100%' }}>
+    <div role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 4, width: '100%' }}>
       {options.map((o) => (
         <button
+          type="button"
+          role="radio"
+          aria-checked={value === o}
           key={o}
           onClick={() => onChange(o)}
           style={{
@@ -155,8 +163,10 @@ function Slider({ label, hint, value, min, max, step = 1, format, onChange }: {
         <span style={{ fontFamily: FM, fontSize: 14, color: C.textPri, fontWeight: 600 }}>{format(value)}</span>
       </Row>
       <input
+        aria-label={label}
         type="range" min={min} max={max} step={step} value={value}
         onChange={(e) => onChange(Number(e.target.value))}
+        className="refract-range"
         style={{
           WebkitAppearance: 'none', appearance: 'none',
           width: '100%', height: 4, borderRadius: 9999,
@@ -299,6 +309,7 @@ function AdvancedPanel({
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontFamily: FF, fontSize: 13, color: C.textSec }}>Mode</span>
         <Seg
+          label="Correction mode"
           options={['Correct', 'Simulate', 'Compare'] as const}
           value={mode}
           onChange={setMode}
@@ -333,6 +344,7 @@ function AdvancedPanel({
           Tracking
         </span>
         <Seg
+          label="Tracking source"
           options={['Cursor', 'Eye tracking'] as const}
           value={trackingMode === 'cursor' ? 'Cursor' : 'Eye tracking'}
           onChange={(v) => store.setTrackingMode(v === 'Cursor' ? 'cursor' : 'eye')}
@@ -383,7 +395,7 @@ function AdvancedPanel({
           </>
         ) : (
           <span style={{ fontFamily: FF, fontSize: 12, color: C.textTert, lineHeight: 1.6, fontStyle: 'italic' }}>
-            The correction bubble follows your mouse cursor — no camera needed.
+            The correction bubble follows your mouse cursor, so no camera is needed.
           </span>
         )}
       </div>
@@ -408,6 +420,7 @@ function AdvancedPanel({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontFamily: FF, fontSize: 13, color: C.textSec }}>Method</span>
           <Seg
+            label="Correction method"
             options={['Unsharp', 'Wiener'] as const}
             value={advMethod === 'unsharp' ? 'Unsharp' : 'Wiener'}
             onChange={(v) => setAdvMethod(v === 'Unsharp' ? 'unsharp' : 'wiener')}
@@ -439,6 +452,7 @@ function AdvancedPanel({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <span style={{ fontFamily: FF, fontSize: 13, color: C.textSec }}>Kernel size</span>
           <Seg
+            label="Kernel size"
             options={[7, 9, 11, 15].map((n) => `${n}×${n}`) as unknown as readonly string[]}
             value={`${advKernel}×${advKernel}`}
             onChange={(v) => setAdvKernel(parseInt(v) as 7 | 9 | 11 | 15)}
@@ -540,15 +554,14 @@ export function CorrectionControls() {
   const rxOS = prescription?.OS
 
   return (
-    <div style={{
+    <div className="correction-controls" style={{
       display: 'flex', flexDirection: 'column', gap: 18,
-      padding: '20px 20px',
+      padding: '22px 22px',
       background: C.bgPanel,
       backdropFilter: 'blur(32px)',
       WebkitBackdropFilter: 'blur(32px)',
       borderRadius: 18,
       border: `1px solid ${C.border}`,
-      width: 300,
       fontFamily: FF,
       position: 'relative',
       overflow: 'hidden',
@@ -565,7 +578,7 @@ export function CorrectionControls() {
 
       {/* ── Header ── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: C.textPri, letterSpacing: '-0.01em' }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: C.textPri, letterSpacing: '-0.01em' }}>
           refract
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -590,10 +603,10 @@ export function CorrectionControls() {
       <div>
         <Row style={{ marginBottom: 6 }}>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: C.textPri, marginBottom: 2 }}>
+            <div style={{ fontSize: 16, fontWeight: 600, color: C.textPri, marginBottom: 3 }}>
               Correction
             </div>
-            <div style={{ fontSize: 12, color: C.textTert }}>
+            <div style={{ fontSize: 13, color: C.textTert }}>
               {correctionEnabled ? 'Screen is being corrected' : 'Correction is off'}
             </div>
           </div>
@@ -615,13 +628,14 @@ export function CorrectionControls() {
 
       {/* ── Eye selector ── */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 13, color: C.textSec }}>Eye</span>
+        <span style={{ fontSize: 14, color: C.textSec }}>Eye</span>
         <Seg
+          label="Eye selection"
           options={['OD', 'OS', 'Both'] as const}
           value={eyeSel}
           onChange={(v) => setEyeSel(v)}
         />
-        <span style={{ fontSize: 12, color: C.textTert }}>
+        <span style={{ fontSize: 13, color: C.textTert }}>
           {eyeSel === 'OD' && 'Correcting right eye only'}
           {eyeSel === 'OS' && 'Correcting left eye only'}
           {eyeSel === 'Both' && 'Correcting both eyes'}
@@ -637,12 +651,12 @@ export function CorrectionControls() {
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {rxOD && (
-              <span style={{ fontFamily: FM, fontSize: 12, color: C.textMono }}>
+              <span style={{ fontFamily: FM, fontSize: 13, color: C.textMono }}>
                 OD  {fmtRxShort(rxOD)}
               </span>
             )}
             {rxOS && (
-              <span style={{ fontFamily: FM, fontSize: 12, color: C.textMono }}>
+              <span style={{ fontFamily: FM, fontSize: 13, color: C.textMono }}>
                 OS  {fmtRxShort(rxOS)}
               </span>
             )}
@@ -651,7 +665,7 @@ export function CorrectionControls() {
             onClick={() => navigate('/prescription')}
             style={{
               background: 'none', border: 'none', cursor: 'pointer', outline: 'none',
-              fontSize: 12, color: C.accent, padding: 0, flexShrink: 0, fontFamily: FF,
+              fontSize: 13, color: C.accent, padding: 0, flexShrink: 0, fontFamily: FF,
             }}
           >
             Edit →
@@ -684,7 +698,7 @@ export function CorrectionControls() {
         }}
       >
         <span style={{
-          fontSize: 13, fontWeight: 500, color: C.textSec,
+          fontSize: 14, fontWeight: 500, color: C.textSec,
           display: 'flex', alignItems: 'center', gap: 6,
         }}>
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">

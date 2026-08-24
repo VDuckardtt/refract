@@ -1,6 +1,7 @@
-import { useEffect, useReducer, useState, useRef, useCallback } from 'react'
+import { useEffect, useReducer, useState, useCallback } from 'react'
 import { usePrescriptionStore } from '../../lib/store/prescription-store'
 import type { FullPrescription } from '../../lib/types/prescription'
+import { PageHeader } from '../PageHeader'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -58,14 +59,14 @@ function eyeReducer(state: EyeState, action: EyeAction): EyeState {
 // ---------------------------------------------------------------------------
 
 function AxisDial({ angle }: { angle: number }) {
-  const cx = 30, cy = 30, r = 24
+  const cx = 34, cy = 34, r = 27
   const rad = (angle * Math.PI) / 180
   const x1 = cx + r * Math.cos(Math.PI - rad)
   const y1 = cy - r * Math.sin(Math.PI - rad)
   const x2 = cx - r * Math.cos(Math.PI - rad)
   const y2 = cy + r * Math.sin(Math.PI - rad)
   return (
-    <svg width={60} height={60} className="shrink-0">
+    <svg width={68} height={68} className="shrink-0">
       <defs>
         <linearGradient id="axisGrad" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#7B5CF0" />
@@ -98,24 +99,24 @@ function NumericStepper({ value, step, min, max, format, onChange }: StepperProp
   const increment = () => onChange(clamp(roundStep(value + step, step), min, max))
 
   return (
-    <div className="flex items-center w-full h-10 bg-bg-elevated border border-border-subtle rounded-input overflow-hidden">
+    <div className="flex items-center w-full h-12 bg-bg-elevated border border-border-subtle rounded-input overflow-hidden">
       <button
         type="button"
         onClick={decrement}
-        className="flex items-center justify-center w-9 h-full shrink-0 text-text-tertiary hover:text-text-primary transition-colors duration-100"
+        className="flex items-center justify-center w-11 h-full shrink-0 text-text-tertiary hover:text-text-primary transition-colors duration-100"
         aria-label="Decrease"
       >
         <svg width={14} height={14} viewBox="0 0 14 14" fill="none">
           <path d="M3 7h8" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
         </svg>
       </button>
-      <span className="flex-1 text-center font-mono text-[15px] font-medium tracking-[-0.01em] text-text-primary select-none">
+      <span className="flex-1 text-center font-mono text-[19px] font-semibold tracking-[-0.02em] text-text-primary select-none">
         {display}
       </span>
       <button
         type="button"
         onClick={increment}
-        className="flex items-center justify-center w-9 h-full shrink-0 text-text-tertiary hover:text-text-primary transition-colors duration-100"
+        className="flex items-center justify-center w-11 h-full shrink-0 text-text-tertiary hover:text-text-primary transition-colors duration-100"
         aria-label="Increase"
       >
         <svg width={14} height={14} viewBox="0 0 14 14" fill="none">
@@ -139,19 +140,19 @@ function TinyToggle({ checked, onChange, label }: { checked: boolean; onChange: 
       onClick={() => onChange(!checked)}
       className="inline-flex items-center gap-[7px] bg-transparent border-0 cursor-pointer p-0 outline-none"
     >
-      <span className="text-caption text-text-tertiary font-primary tracking-[0.01em]">{label}</span>
+      <span className="text-[13px] text-text-tertiary font-primary tracking-[0.01em]">{label}</span>
       <span
         className="relative inline-flex shrink-0 rounded-full transition-all duration-[180ms]"
         style={{
-          width: 28, height: 16,
+          width: 34, height: 20,
           background: checked
             ? 'linear-gradient(135deg, #7B5CF0 0%, #4B8AF0 100%)'
             : 'rgba(37,53,128,0.7)',
         }}
       >
         <span
-          className="absolute top-0.5 w-3 h-3 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-[left] duration-200"
-          style={{ left: checked ? 14 : 2, transitionTimingFunction: 'cubic-bezier(0.34,1.56,0.64,1)' }}
+          className="absolute top-[3px] w-[14px] h-[14px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-[left] duration-200"
+          style={{ left: checked ? 17 : 3, transitionTimingFunction: 'cubic-bezier(0.34,1.56,0.64,1)' }}
         />
       </span>
     </button>
@@ -164,8 +165,8 @@ function TinyToggle({ checked, onChange, label }: { checked: boolean; onChange: 
 
 function Field({ label, children, error }: { label: string; children: React.ReactNode; error?: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-caption text-text-tertiary">{label}</span>
+    <div className="prescription-field">
+      <span className="text-[14px] leading-5 font-medium text-text-secondary">{label}</span>
       {children}
       {error && <span className="text-caption text-color-danger">{error}</span>}
     </div>
@@ -182,7 +183,7 @@ function AddSelect({ value, onChange }: { value: string; onChange: (v: string) =
       <select
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="w-full h-10 appearance-none bg-bg-elevated border border-border-subtle rounded-input text-text-secondary font-primary text-[13px] pl-[14px] pr-8 cursor-pointer outline-none transition-colors duration-[120ms] hover:border-border-default focus:border-border-strong focus:shadow-glow-focus"
+        className="w-full h-12 appearance-none bg-bg-elevated border border-border-subtle rounded-input text-text-secondary font-primary text-[15px] pl-4 pr-9 cursor-pointer outline-none transition-colors duration-[120ms] hover:border-border-default focus:border-border-strong focus:shadow-glow-focus"
       >
         {ADD_OPTIONS.map(o => (
           <option key={o} value={o} style={{ background: '#0F1635', color: '#FFFFFF' }}>{o}</option>
@@ -216,12 +217,13 @@ function EyeColumn({ eyeId, eyeName, state, dispatch, axisError, highCylWarn: _ 
   const showAxis = !noAstig
 
   return (
-    <div className="flex-1 flex flex-col">
-      <div className="text-label text-text-tertiary uppercase tracking-[0.07em] mb-3">
-        {eyeId}&nbsp;&nbsp;{eyeName} Eye
+    <section className={`prescription-eye-card prescription-eye-card--${eyeId.toLowerCase()}`}>
+      <div className="prescription-eye-heading">
+        <span>{eyeId}</span>
+        <span>{eyeName} eye</span>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <Field label="Sphere">
           <NumericStepper
             value={sph}
@@ -254,7 +256,7 @@ function EyeColumn({ eyeId, eyeName, state, dispatch, axisError, highCylWarn: _ 
 
         <div
           className="overflow-hidden transition-[max-height,opacity] duration-[220ms] ease-in-out"
-          style={{ maxHeight: showAxis ? 120 : 0, opacity: showAxis ? 1 : 0 }}
+          style={{ maxHeight: showAxis ? 132 : 0, opacity: showAxis ? 1 : 0 }}
         >
           <Field label="Axis" error={axisError}>
             <div className="flex gap-2.5 items-center">
@@ -277,26 +279,7 @@ function EyeColumn({ eyeId, eyeName, state, dispatch, axisError, highCylWarn: _ 
           <AddSelect value={add} onChange={v => dispatch({ field: 'add', value: v })} />
         </Field>
       </div>
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Toast
-// ---------------------------------------------------------------------------
-
-function Toast({ visible }: { visible: boolean }) {
-  return (
-    <div
-      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full bg-color-success/20 border border-color-success/40 text-color-success text-caption font-medium transition-all duration-300 ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
-      }`}
-    >
-      <svg width={13} height={13} viewBox="0 0 13 13" fill="none">
-        <path d="M2.5 6.5L5.5 9.5L10.5 4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      Prescription saved ✓
-    </div>
+    </section>
   )
 }
 
@@ -334,7 +317,6 @@ export function PrescriptionForm() {
   })
   const [hasPrevious, setHasPrevious] = useState(false)
   const [dismissed, setDismissed] = useState(false)
-  const [toastVisible, setToastVisible] = useState(false)
   const [errors, setErrors] = useState<{ odAxis?: string; osAxis?: string }>({})
   const [warnings, setWarnings] = useState<string[]>([])
 
@@ -374,10 +356,10 @@ export function PrescriptionForm() {
 
     for (const [id, eye] of [['OD', od], ['OS', os]] as const) {
       if (eye.sph > 6 || eye.sph < -15) {
-        warns.push(`Unusual sphere value (${id}) — please confirm`)
+        warns.push(`Unusual sphere value (${id}). Please confirm.`)
       }
       if (!eye.noAstig && Math.abs(eye.cyl) > 4) {
-        warns.push(`High astigmatism (${id}) — correction accuracy may be limited`)
+        warns.push(`High astigmatism (${id}); correction accuracy may be limited.`)
       }
     }
 
@@ -416,8 +398,6 @@ export function PrescriptionForm() {
     setHasPrevious(false)
     setDismissed(false)
 
-    setToastVisible(true)
-    setTimeout(() => setToastVisible(false), 2000)
   }, [od, os, pd, pdOD, pdOS, perEyePD, date, setPrescription])
 
   const showOverwriteBanner = hasPrevious && !dismissed
@@ -426,14 +406,15 @@ export function PrescriptionForm() {
   const osAxisError = !os.noAstig && Math.abs(os.cyl) > 0.25 ? errors.osAxis : undefined
 
   return (
-    <div className="flex-1 flex flex-col bg-bg-primary overflow-hidden px-[32px] pt-[24px]">
-      {/* Page header */}
-      <div className="flex items-baseline justify-between mb-10 shrink-0">
-        <span className="text-heading-xl text-text-primary">Prescription</span>
-        {savedDateLabel && (
-          <span className="text-caption text-text-tertiary">Saved {savedDateLabel}</span>
-        )}
-      </div>
+    <div className="prescription-page">
+      <div className="prescription-page__inner">
+      <PageHeader
+        title="Prescription"
+        className="prescription-header"
+        action={savedDateLabel ? (
+          <span className="text-[14px] text-text-tertiary">Saved {savedDateLabel}</span>
+        ) : undefined}
+      />
 
       {/* Overwrite banner */}
       {showOverwriteBanner && (
@@ -457,18 +438,18 @@ export function PrescriptionForm() {
       ))}
 
       {/* Scrollable body */}
-      <div className="flex-1 overflow-auto pb-8">
-        <div className="w-[480px] mx-auto">
+      <div className="prescription-scroll">
+        <div className="prescription-form-content">
 
           {/* Two eye columns */}
-          <div className="flex gap-10">
+          <div className="prescription-eyes">
             <EyeColumn eyeId="OD" eyeName="Right" state={od} dispatch={dispatchOD} axisError={odAxisError} />
             <EyeColumn eyeId="OS" eyeName="Left"  state={os} dispatch={dispatchOS} axisError={osAxisError} />
           </div>
 
           {/* PD + Date */}
-          <div className="mt-8 border-t border-border-subtle pt-6">
-            <div className="flex gap-8">
+          <div className="prescription-details">
+            <div className="prescription-details-grid">
               {!perEyePD ? (
                 <Field label="PD">
                   <NumericStepper
@@ -495,7 +476,7 @@ export function PrescriptionForm() {
                   type="date"
                   value={date}
                   onChange={e => setDate(e.target.value)}
-                  className="h-10 w-full bg-transparent border border-border-subtle rounded-input text-text-secondary font-primary text-[13px] px-[14px] outline-none transition-colors duration-[120ms] hover:border-border-default focus:border-border-strong focus:shadow-glow-focus [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  className="h-12 w-full bg-transparent border border-border-subtle rounded-input text-text-secondary font-primary text-[15px] px-4 outline-none transition-colors duration-[120ms] hover:border-border-default focus:border-border-strong focus:shadow-glow-focus [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                 />
               </Field>
             </div>
@@ -509,18 +490,18 @@ export function PrescriptionForm() {
           </div>
 
           {/* Save row */}
-          <div className="mt-10">
-            <div className="flex items-center gap-4">
+          <div className="mt-8">
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="w-[140px] h-10 rounded-btn bg-brand-gradient text-text-on-brand text-body-sm font-semibold tracking-[-0.01em] transition-opacity duration-150 hover:opacity-90 active:opacity-80"
+                className="w-[160px] h-11 rounded-btn bg-brand-gradient text-text-on-brand text-[15px] font-semibold tracking-[-0.01em] transition-opacity duration-150 hover:opacity-90 active:opacity-80"
               >
                 Save
               </button>
               <button
                 type="button"
-                className="h-10 px-4 rounded-btn border border-border-subtle text-text-secondary text-body-sm hover:border-border-default hover:text-text-primary transition-colors duration-150"
+                className="h-11 px-5 rounded-btn border border-border-subtle text-text-secondary text-[15px] hover:border-border-default hover:text-text-primary transition-colors duration-150"
               >
                 Cancel
               </button>
@@ -539,7 +520,7 @@ export function PrescriptionForm() {
         </div>
       </div>
 
-      <Toast visible={toastVisible} />
+      </div>
     </div>
   )
 }

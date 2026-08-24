@@ -258,7 +258,7 @@ export function computeCorrectionKernel(
 export function blendKernels(k1: number[], k2: number[], t: number): number[] {
   if (k1.length !== k2.length) {
     throw new Error(
-      `blendKernels: length mismatch (${k1.length} vs ${k2.length}) — kernels must match`
+      `blendKernels: length mismatch (${k1.length} vs ${k2.length}). Kernels must match.`
     )
   }
   const u = clamp01(t)

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useReducer, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { usePrescriptionStore } from '../lib/store/prescription-store'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -320,7 +320,7 @@ function TestLetterAcuity({
 
     // Score the current row
     const row = rows[rowIndex]
-    const correct = phase.selections.filter(l => row.letters.includes(l)).length
+    const correct = phase.selections.filter(l => row.letters.includes(l as typeof SLOAN[number])).length
     const rowPassed = row.letters.length > 0 && correct / row.letters.length >= 0.5
     const lastPassedIndex = passed || rowPassed ? rowIndex : (rowIndex - 1)
 
@@ -434,7 +434,6 @@ function TestLetterAcuity({
   // ── Active test ───────────────────────────────────────────────────────────
   const { runIndex, rowIndex } = phase as { stage: 'testing'; runIndex: 0|1; rowIndex: number; selections: string[] }
   const rows = rowsRef.current[runIndex]
-  const currentRow = rows[rowIndex]
   const withCorrection = correctionForRun(runIndex)
 
   return (
@@ -483,7 +482,6 @@ function TestLetterAcuity({
       <div className="flex flex-col gap-3 pb-6 items-center">
         <p className="text-body-sm text-text-tertiary">Select letters you can read on the highlighted line</p>
         <div className="flex flex-col gap-2">
-          {[SLOAN.slice(0, 5), SLOAN.slice(5)] as const}
           {[SLOAN.slice(0,5), SLOAN.slice(5)].map((row, ri) => (
             <div key={ri} className="flex gap-2">
               {row.map(l => {
@@ -643,7 +641,7 @@ function TestContrastSensitivity({
           <h2 className="text-heading-xl text-text-primary">Contrast Sensitivity Test</h2>
           <p className="text-body-sm text-text-secondary max-w-[360px]">
             You'll see {ALL_TRIALS.length} pairs of striped patterns. Each time, tell us which
-            looks clearer — the left (correction ON) or right (correction OFF), or if there's no
+            looks clearer: the left (correction ON) or right (correction OFF), or if there's no
             difference.
           </p>
           <button
@@ -680,7 +678,7 @@ function TestContrastSensitivity({
         </div>
 
         <p className="text-body-sm text-text-secondary">
-          {freq} cpd pattern — which side looks clearer?
+          {freq} cpd pattern: which side looks clearer?
         </p>
 
         {/* Side-by-side patches */}
@@ -1018,17 +1016,17 @@ const TEST_META = {
   letter: {
     icon: <EyeIcon size={20} />,
     title: 'Letter acuity comparison',
-    description: 'Snellen chart with correction ON and OFF — measures line improvement.',
+    description: 'A Snellen chart with correction ON and OFF measures line improvement.',
   },
   contrast: {
     icon: <GridIcon size={20} />,
     title: 'Contrast sensitivity',
-    description: 'Gabor patch patterns — measures spatial frequency threshold improvement.',
+    description: 'Gabor patch patterns measure spatial frequency threshold improvement.',
   },
   reading: {
     icon: <TypeIcon size={20} />,
     title: 'Reading speed',
-    description: 'RSVP word presentation — measures words per minute improvement.',
+    description: 'RSVP word presentation measures words per minute improvement.',
   },
 } as const
 

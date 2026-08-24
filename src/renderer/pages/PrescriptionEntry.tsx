@@ -45,7 +45,7 @@ export function PrescriptionEntry() {
   }, [navigate])
 
   return (
-    <div className="relative h-full">
+    <div className="relative flex h-full min-h-0">
       <PrescriptionForm />
 
       {/* Save confirmation toast */}
@@ -63,7 +63,7 @@ export function PrescriptionEntry() {
               boxShadow: '0 0 6px rgba(52,211,153,0.6)',
             }}
           />
-          <span className="text-body-sm text-text-primary whitespace-nowrap">
+          <span className="text-[14px] text-text-primary whitespace-nowrap">
             Prescription saved to your computer ✓
           </span>
         </div>
