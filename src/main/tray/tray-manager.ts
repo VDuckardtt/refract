@@ -1,9 +1,8 @@
 import { Tray, Menu, MenuItem, nativeImage, app, NativeImage } from 'electron'
-import { join } from 'path'
-import { existsSync } from 'fs'
 import type { MainWindow } from '../windows/main-window'
 import type { OverlayWindow } from '../windows/overlay-window'
 import { toggleOverlayState } from '../ipc/ipc-handlers'
+import { getTrayIconPath } from '../icon-paths'
 
 // ---------------------------------------------------------------------------
 // SVG dot overlays encoded as data URIs — no asset files needed.
@@ -29,12 +28,8 @@ export class TrayManager {
   ) {}
 
   init(): void {
-    // Try the bundled tray icon; fall back to an empty image in dev when
-    // resources/ has no files yet.
-    const iconPath = join(process.resourcesPath, 'tray-icon.png')
-    this.baseIcon = existsSync(iconPath)
-      ? nativeImage.createFromPath(iconPath)
-      : this.makeFallbackIcon()
+    const iconPath = getTrayIconPath()
+    this.baseIcon = iconPath ? nativeImage.createFromPath(iconPath) : this.makeFallbackIcon()
 
     this.tray = new Tray(this.baseIcon)
     this.tray.setToolTip('Refract: Vision Correction')

@@ -2,6 +2,7 @@ appId: com.refract.app
 productName: Refract
 directories:
   output: dist-electron
+  buildResources: resources
 mac:
   category: public.app-category.medical
   target: dmg
@@ -9,8 +10,17 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
 win:
   target: nsis
+  icon: icons/refract-icon.ico
+nsis:
+  installerIcon: icons/refract-icon.ico
+  uninstallerIcon: icons/refract-icon.ico
+  installerHeaderIcon: icons/refract-icon.ico
 linux:
   target: AppImage
 files:
-  - dist/**
-  - resources/**
+  - out/**
+extraResources:
+  - from: resources/icons/refract-icon.png
+    to: icons/refract-icon.png
+  - from: resources/icons/refract-tray.png
+    to: icons/refract-tray.png

@@ -1,13 +1,13 @@
 import { BrowserWindow } from 'electron'
 import { join } from 'path'
-import { existsSync } from 'fs'
 import { is } from '@electron-toolkit/utils'
+import { getAppIconPath } from '../icon-paths'
 
 export class MainWindow {
   private win: BrowserWindow | null = null
 
   createWindow(): BrowserWindow {
-    const iconPath = join(process.resourcesPath, 'icon.png')
+    const iconPath = getAppIconPath()
 
     this.win = new BrowserWindow({
       width: 1100,
@@ -17,7 +17,7 @@ export class MainWindow {
       show: false,
       autoHideMenuBar: true,
       title: 'Refract',
-      ...(existsSync(iconPath) ? { icon: iconPath } : {}),
+      ...(iconPath ? { icon: iconPath } : {}),
       webPreferences: {
         preload: join(__dirname, '../preload/main-preload.js'),
         contextIsolation: true,

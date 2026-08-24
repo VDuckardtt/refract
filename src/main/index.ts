@@ -4,6 +4,7 @@ import { MainWindow } from './windows/main-window'
 import { OverlayWindow } from './windows/overlay-window'
 import { TrayManager } from './tray/tray-manager'
 import { setupIpcHandlers, toggleOverlayState } from './ipc/ipc-handlers'
+import { getAppIconPath } from './icon-paths'
 
 const mainWindow = new MainWindow()
 const overlayWindow = new OverlayWindow()
@@ -25,6 +26,11 @@ function toggleCorrection(): void {
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.refract.app')
+
+  const appIconPath = getAppIconPath()
+  if (process.platform === 'darwin' && appIconPath) {
+    app.dock.setIcon(appIconPath)
+  }
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
